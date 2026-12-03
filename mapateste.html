@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSync | Monitoramento Climático & Mapeamento de Precisão</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Leaflet.js CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            950: '#0a130e',
+                            900: '#0d1812',
+                            850: '#122219',
+                            800: '#162b1f',
+                        },
+                        neon: {
+                            emerald: '#10b981',
+                            green: '#22c55e',
+                            lime: '#a3e635',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a130e;
+            color: #f3f4f6;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 45%, rgba(163, 230, 53, 0.05) 0%, transparent 45%);
+        }
+
+        /* Glassmorphism Dark Forest Cards */
+        .glass-card {
+            background: rgba(13, 24, 18, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-card-hover {
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(34, 197, 94, 0.32);
+            box-shadow: 0 16px 38px -6px rgba(16, 185, 129, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(10px);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 22px rgba(34, 197, 94, 0.35);
+        }
+
+        .delta-glow {
+            box-shadow: 0 0 14px rgba(163, 230, 53, 0.65);
+        }
+
+        /* Customização Leaflet Dark Mode */
+        #farm-map {
+            z-index: 1;
+            background-color: #08100b;
+        }
+        .leaflet-container {
+            font-family: 'Inter', sans-serif !important;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: rgba(13, 24, 18, 0.94) !important;
+            color: #f3f4f6 !important;
+            border: 1px solid rgba(34, 197, 94, 0.35) !important;
+            backdrop-filter: blur(12px);
+            border-radius: 14px !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7) !important;
+        }
+        .leaflet-popup-close-button {
+            color: #9ca3af !important;
+        }
+        .leaflet-control-zoom a {
+            background-color: rgba(13, 24, 18, 0.88) !important;
+            color: #e5e7eb !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+        .leaflet-control-zoom a:hover {
+            background-color: #162b1f !important;
+            color: #a3e635 !important;
+        }
+        .leaflet-control-attribution {
+            background: rgba(10, 19, 14, 0.75) !important;
+            color: #9ca3af !important;
+            font-size: 10px;
+        }
+        .leaflet-control-attribution a {
+            color: #34d399 !important;
+        }
+
+        /* Scrollbar escura elegante */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a130e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f3b2b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-forest-950">
+
+    <!-- Toast Notification Container (Substitui alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         1. NAVBAR SUPERIOR TRANSLÚCIDA
+         ===================================================================== -->
+    <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0a130e]/80 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+
+            <!-- Logo AgroSync -->
+            <a href="#hero" class="flex items-center gap-3 group shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-lime-400/10 border border-emerald-400/30 flex items-center justify-center text-lime-400 group-hover:scale-105 transition-transform shadow-inner">
+                    <i data-lucide="sprout" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">
+                        Agro<span class="text-emerald-400">Sync</span>
+                    </span>
+                    <span class="hidden sm:block text-[11px] font-medium text-emerald-200/60 tracking-wider uppercase">
+                        Inteligência Agronômica
+                    </span>
+                </div>
+            </a>
+
+            <!-- Links de Seção (Desktop) -->
+            <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-gray-300">
+                <a href="#hero" class="hover:text-lime-400 transition-colors">Visão Geral</a>
+                <a href="#clima" class="hover:text-lime-400 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="cloud-sun-rain" class="w-4 h-4 text-emerald-400"></i>
+                    Agrometeorologia
+                </a>
+                <a href="#mapa" class="hover:text-lime-400 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="map" class="w-4 h-4 text-emerald-400"></i>
+                    Mapa de Talhões
+                </a>
+            </nav>
+
+            <!-- Seletor de Propriedades + Botão de Ação -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="relative">
+                    <label for="farm-selector" class="sr-only">Selecionar Fazenda</label>
+                    <div class="flex items-center glass-pill rounded-xl px-3 py-2 border border-white/10 hover:border-emerald-400/40 transition-colors">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-lime-400 mr-2 shrink-0"></i>
+                        <select id="farm-selector" onchange="switchFarm(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer pr-1">
+                            <option value="sorriso" class="bg-[#0d1812] text-white">Fazenda Santa Clara • Sorriso - MT</option>
+                            <option value="rioverde" class="bg-[#0d1812] text-white">Fazenda Boa Esperança • Rio Verde - GO</option>
+                            <option value="londrina" class="bg-[#0d1812] text-white">Estância Araucária • Londrina - PR</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="exportReport()" class="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-[#0a130e] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl neon-glow transition-all cursor-pointer shrink-0">
+                    <i data-lucide="radar" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Sincronizar Telemetria</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. HERO SECTION IMERSIVA + CARTÕES FLUTUANTES SOBREPOSTOS
+         ===================================================================== -->
+    <section id="hero" class="relative overflow-hidden">
+        <!-- Imagem de Paisagem Agrícola/Florestal Escurecida -->
+        <div class="relative min-h-[440px] sm:min-h-[480px] flex items-center">
+            <img
+                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=85"
+                alt="Paisagem agrícola e florestal monitorada por satélite"
+                onerror="this.style.display='none'"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-35 scale-105"
+            >
+            <!-- Gradiente suave para o fundo principal #0a130e -->
+            <div class="absolute inset-0 bg-gradient-to-b from-[#0a130e]/75 via-[#0a130e]/65 to-[#0a130e]"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0a130e]/95 via-[#0a130e]/60 to-transparent"></div>
+
+            <!-- Conteúdo Principal do Hero -->
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 sm:pb-28 w-full">
+                <div class="max-w-3xl space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+                        <span id="hero-badge-location">Estação Automática Ativa • Sorriso - MT</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[52px] text-white tracking-tight leading-[1.12]">
+                        Monitoramento Climático e
+                        <span class="bg-gradient-to-r from-emerald-400 to-lime-300 bg-clip-text text-transparent">
+                            Mapeamento de Precisão
+                        </span>
+                    </h1>
+
+                    <p class="text-sm sm:text-base lg:text-lg text-gray-300/90 max-w-2xl leading-relaxed">
+                        Integração em tempo real entre estações agrometeorológicas de campo, cálculo automatizado de janela de pulverização (Delta T) e sensoriamento orbital NDVI por talhão.
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <a href="#mapa" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-[#0a130e] font-bold text-sm px-5 py-3 rounded-xl neon-glow transition-all">
+                            <i data-lucide="layers" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span>Explorar Mapa de Talhões</span>
+                        </a>
+                        <a href="#clima" class="inline-flex items-center gap-2 glass-pill hover:bg-white/10 text-white font-semibold text-sm px-5 py-3 rounded-xl transition-all">
+                            <i data-lucide="thermometer" class="w-4 h-4 text-lime-400"></i>
+                            <span>Boletim Meteorológico</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cartões Flutuantes de Resumo Rápido Sobrepostos na Base do Hero -->
+        <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-16">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- KPI 1: Área Monitorada -->
+                <div class="glass-card glass-card-hover rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Área Monitorada</span>
+                        <div class="mt-1 flex items-baseline gap-2">
+                            <span id="kpi-area" class="font-display font-extrabold text-2xl sm:text-3xl text-white">2.480 ha</span>
+                            <span id="kpi-talhoes-count" class="text-xs font-semibold text-emerald-400">4 talhões</span>
+                        </div>
+                        <p class="text-xs text-emerald-200/70 mt-1">100% cobertura orbital</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="scan-line" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Índice NDVI Médio -->
+                <div class="glass-card glass-card-hover rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Índice NDVI Médio</span>
+                        <div class="mt-1 flex items-baseline gap-2">
+                            <span id="kpi-ndvi" class="font-display font-extrabold text-2xl sm:text-3xl text-lime-400">0.84</span>
+                            <span id="kpi-ndvi-trend" class="text-xs font-semibold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full">+0.04 sem</span>
+                        </div>
+                        <p class="text-xs text-emerald-200/70 mt-1">Vigor vegetativo elevado</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-lime-400/15 border border-lime-400/25 flex items-center justify-center text-lime-400">
+                        <i data-lucide="leaf" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Janela de Pulverização -->
+                <div class="glass-card glass-card-hover rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Janela Pulverização</span>
+                        <div class="mt-1 flex items-baseline gap-2">
+                            <span id="kpi-spray-status" class="font-display font-extrabold text-xl sm:text-2xl text-emerald-400">IDEAL</span>
+                            <span id="kpi-delta-val" class="text-xs font-bold text-lime-300">ΔT 5.4°C</span>
+                        </div>
+                        <p id="kpi-spray-desc" class="text-xs text-emerald-200/70 mt-1">Baixo risco de deriva/evaporação</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="droplets" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Acumulado Chuva 7d -->
+                <div class="glass-card glass-card-hover rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Previsão Chuva (7d)</span>
+                        <div class="mt-1 flex items-baseline gap-2">
+                            <span id="kpi-rain-7d" class="font-display font-extrabold text-2xl sm:text-3xl text-white">48 mm</span>
+                            <span class="text-xs font-semibold text-sky-400">75% prob.</span>
+                        </div>
+                        <p class="text-xs text-emerald-200/70 mt-1">Recarga hídrica favorável</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-400">
+                        <i data-lucide="cloud-rain" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CONTEÚDO PRINCIPAL
+         ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14 flex-1">
+
+        <!-- =================================================================
+             3. SEÇÃO DE AGROMETEOROLOGIA & CLIMA (DARK GLASS CARDS)
+             ================================================================= -->
+        <section id="clima" class="space-y-6 scroll-mt-24">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400 mb-1">
+                        <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                        <span>Telemetria Agrometeorológica</span>
+                    </div>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">
+                        Condições Climáticas & Janela Operacional
+                    </h2>
+                </div>
+                <div class="text-xs text-gray-400 flex items-center gap-2 glass-pill px-3.5 py-2 rounded-xl self-start sm:self-auto">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-lime-400"></i>
+                    <span>Atualizado em tempo real • Estação Davis Vantage Pro2</span>
+                </div>
+            </div>
+
+            <!-- Alerta Climático em Tempo Real -->
+            <div id="weather-alert-banner" class="glass-card rounded-2xl p-4 border-l-4 border-l-lime-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-lime-400/15 text-lime-400 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="alert-title" class="text-sm font-bold text-white">Condição Favorável para Aplicação Foliar</h3>
+                        <p id="alert-desc" class="text-xs text-gray-300 mt-0.5">
+                            Umidade relativa acima de 62% e rajadas abaixo de 12 km/h garantem excelente deposição de gotas nas próximas 4 horas.
+                        </p>
+                    </div>
+                </div>
+                <span id="alert-badge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 self-start sm:self-center shrink-0">
+                    Operação Liberada
+                </span>
+            </div>
+
+            <!-- Grid Principal de Clima: Condição Atual + Métricas + Delta T -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Card Esquerdo (5 cols): Temperatura Atual & Métricas Detalhadas -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-6">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span id="weather-city-label" class="text-sm font-semibold text-emerald-300">Sorriso - MT</span>
+                            <div class="mt-2 flex items-start gap-2">
+                                <span id="weather-temp" class="font-display font-extrabold text-5xl sm:text-6xl text-white tracking-tight">27°</span>
+                                <span class="text-lg font-bold text-emerald-400 mt-1">C</span>
+                            </div>
+                            <p id="weather-condition" class="text-sm font-medium text-gray-300 mt-1">Parcialmente Nublado • Sensação 29°C</p>
+                        </div>
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-lime-400/10 border border-emerald-400/25 flex items-center justify-center text-lime-300">
+                            <i id="weather-main-icon" data-lucide="cloud-sun" class="w-9 h-9"></i>
+                        </div>
+                    </div>
+
+                    <!-- Grade 2x3 de Métricas Agronômicas -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-white/[0.08]">
+                        <div class="bg-white/[0.03] rounded-xl p-3 border border-white/[0.05]">
+                            <div class="flex items-center gap-1.5 text-xs text-gray-400">
+                                <i data-lucide="droplet" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>Umidade</span>
+                            </div>
+                            <p id="metric-humidity" class="font-display font-bold text-base text-white mt-1">68%</p>
+                        </div>
+
+                        <div class="bg-white/[0.03] rounded-xl p-3 border border-white/[0.05]">
+                            <div class="flex items-center gap-1.5 text-xs text-gray-400">
+                                <i data-lucide="wind" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>Vento</span>
+                            </div>
+                            <p id="metric-wind" class="font-display font-bold text-base text-white mt-1">9.5 km/h NE</p>
+                        </div>
+
+                        <div class="bg-white/[0.03] rounded-xl p-3 border border-white/[0.05]">
+                            <div class="flex items-center gap-1.5 text-xs text-gray-400">
+                                <i data-lucide="cloud-drizzle" class="w-3.5 h-3.5 text-sky-400"></i>
+                                <span>Chuva Hoje</span>
+                            </div>
+                            <p id="metric-rain" class="font-display font-bold text-base text-white mt-1">4.2 mm</p>
+                        </div>
+
+                        <div class="bg-white/[0.03] rounded-xl p-3 border border-white/[0.05]">
+                            <div class="flex items-center gap-1.5 text-xs text-gray-400">
+                                <i data-lucide="sun-medium" class="w-3.5 h-3.5 text-lime-400"></i>
+                                <span>ETo Diária</span>
+                            </div>
+                            <p id="metric-eto" class="font-display font-bold text-base text-white mt-1">4.6 mm/d</p>
+                        </div>
+
+                        <div class="bg-white/[0.03] rounded-xl p-3 border border-white/[0.05]">
+                            <div class="flex items-center gap-1.5 text-xs text-gray-400">
+                                <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5 text-teal-400"></i>
+                                <span>Pto. Orvalho</span>
+                            </div>
+                            <p id="metric-dew" class="font-display font-bold text-base text-white mt-1">20.5°C</p>
+                        </div>
+
+                        <div class="bg-white/[0.03] rounded-xl p-3 border border-white/[0.05]">
+                            <div class="flex items-center gap-1.5 text-xs text-gray-400">
+                                <i data-lucide="sprout" class="w-3.5 h-3.5 text-lime-400"></i>
+                                <span>Molhamento</span>
+                            </div>
+                            <p id="metric-leaf" class="font-display font-bold text-base text-white mt-1">35 min</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Direito (7 cols): Índice Delta T + Previsão Estendida 7 Dias -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-6">
+                    
+                    <!-- Barra Indicadora de Índice Delta T -->
+                    <div class="bg-[#08100b]/80 rounded-2xl p-4 sm:p-5 border border-white/[0.07]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-display font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                                    <span>Índice Delta T (ΔT) • Janela de Pulverização</span>
+                                </h3>
+                                <p class="text-xs text-gray-400 mt-0.5">Diferença psicrométrica entre bulbo seco e bulbo úmido (Faixa ideal: 2°C a 8°C)</p>
+                            </div>
+                            <div class="text-right">
+                                <span id="delta-t-reading" class="font-display font-extrabold text-xl text-lime-400">5.4 °C</span>
+                                <span id="delta-t-tag" class="block text-[11px] font-semibold text-emerald-400">Faixa Ótima</span>
+                            </div>
+                        </div>
+
+                        <!-- Barra Gradiente com Marcador Luminoso -->
+                        <div class="relative pt-2 pb-1">
+                            <div class="h-3.5 w-full rounded-full overflow-hidden flex bg-gray-900 border border-white/10">
+                                <div class="w-[15%] bg-sky-500/80" title="< 2°C: Risco de inversão térmica"></div>
+                                <div class="w-[45%] bg-gradient-to-r from-emerald-500 to-lime-400" title="2°C - 8°C: Condição Ideal"></div>
+                                <div class="w-[20%] bg-amber-400/85" title="8°C - 10°C: Atenção - Usar adjuvante"></div>
+                                <div class="w-[20%] bg-rose-500/85" title="> 10°C: Evaporação severa - Suspender"></div>
+                            </div>
+                            <!-- Ponteiro Dinâmico -->
+                            <div id="delta-t-pointer" style="left: 38%;" class="absolute top-0.5 -translate-x-1/2 transition-all duration-500 flex flex-col items-center">
+                                <div class="w-5 h-5 rounded-full bg-white border-4 border-lime-400 delta-glow"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between text-[10px] font-semibold text-gray-400 mt-2">
+                            <span>0°C (Inversão)</span>
+                            <span class="text-emerald-400">2°C — 8°C (Ideal)</span>
+                            <span class="text-amber-300">8°C — 10°C (Alerta)</span>
+                            <span class="text-rose-400">&gt;10°C (Crítico)</span>
+                        </div>
+                    </div>
+
+                    <!-- Previsão Estendida 7 Dias -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-display font-bold text-sm text-white">Previsão Estendida (7 Dias)</h3>
+                            <span class="text-xs text-emerald-300/80">Mín / Máx e Volume Pluviométrico</span>
+                        </div>
+                        <div id="forecast-7d-grid" class="grid grid-cols-2 sm:grid-cols-7 gap-2.5">
+                            <!-- Renderizado dinamicamente via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             4. SEÇÃO DE MAPA INTERATIVO DE TALHÕES (LEAFLET.JS DARK MODE)
+             ================================================================= -->
+        <section id="mapa" class="space-y-6 scroll-mt-24">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-lime-400 mb-1">
+                        <i data-lucide="satellite" class="w-3.5 h-3.5"></i>
+                        <span>Sensoriamento Remoto & GIS</span>
+                    </div>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">
+                        Mapeamento de Talhões & Vigor Vegetativo
+                    </h2>
+                </div>
+
+                <!-- Seletor de Camadas do Mapa -->
+                <div class="inline-flex flex-wrap items-center gap-1.5 glass-card p-1.5 rounded-2xl self-start lg:self-auto">
+                    <button id="layer-btn-satellite" onclick="setMapLayer('satellite')" class="layer-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-emerald-500 text-[#0a130e] shadow cursor-pointer">
+                        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                        <span>Satélite HD</span>
+                    </button>
+                    <button id="layer-btn-ndvi" onclick="setMapLayer('ndvi')" class="layer-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 text-gray-300 hover:text-white cursor-pointer">
+                        <i data-lucide="leaf" class="w-3.5 h-3.5 text-lime-400"></i>
+                        <span>Índice NDVI</span>
+                    </button>
+                    <button id="layer-btn-moisture" onclick="setMapLayer('moisture')" class="layer-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 text-gray-300 hover:text-white cursor-pointer">
+                        <i data-lucide="droplets" class="w-3.5 h-3.5 text-sky-400"></i>
+                        <span>Umidade do Solo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Mapa (8 Colunas) + Ficha Técnica Lateral (4 Colunas) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+                <!-- Contêiner do Mapa Interativo -->
+                <div class="lg:col-span-8 glass-card rounded-3xl p-2.5 relative overflow-hidden flex flex-col min-h-[430px] sm:min-h-[520px]">
+                    <div id="farm-map" class="w-full h-full min-h-[410px] sm:min-h-[500px] rounded-2xl overflow-hidden"></div>
+
+                    <!-- Legenda Flutuante Dinâmica no Canto Inferior Esquerdo do Mapa -->
+                    <div id="map-legend" class="absolute bottom-6 left-6 z-[400] glass-card rounded-2xl px-4 py-3 border border-white/15 max-w-xs">
+                        <!-- Atualizado via JS conforme camada selecionada -->
+                    </div>
+                </div>
+
+                <!-- Painel Lateral Escuro Translúcido: Ficha Técnica do Talhão -->
+                <aside class="lg:col-span-4 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                    <div class="space-y-5">
+                        <!-- Cabeçalho do Talhão Selecionado -->
+                        <div class="flex items-start justify-between gap-2 pb-4 border-b border-white/[0.08]">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Ficha Técnica do Talhão</span>
+                                <h3 id="plot-name" class="font-display font-extrabold text-xl text-white mt-0.5">Talhão 01 • Pivô Central</h3>
+                                <p id="plot-crop" class="text-xs font-medium text-lime-300 mt-1">Soja Intacta RR2 PRO • Safra 2026/27</p>
+                            </div>
+                            <span id="plot-health-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                Vigor Alto
+                            </span>
+                        </div>
+
+                        <!-- Seletor Rápido de Talhões da Fazenda -->
+                        <div>
+                            <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-2">Talhões da Propriedade</span>
+                            <div id="plot-pills-container" class="grid grid-cols-2 gap-2">
+                                <!-- Botões de talhões via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Indicadores Numéricos do Talhão -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-white/[0.03] rounded-2xl p-3.5 border border-white/[0.06]">
+                                <span class="text-[11px] text-gray-400 block">Área Total</span>
+                                <span id="plot-area" class="font-display font-bold text-lg text-white mt-0.5 block">640 ha</span>
+                            </div>
+                            <div class="bg-white/[0.03] rounded-2xl p-3.5 border border-white/[0.06]">
+                                <span class="text-[11px] text-gray-400 block">Estágio Fenológico</span>
+                                <span id="plot-stage" class="font-display font-bold text-lg text-lime-400 mt-0.5 block">R5.1 (Granação)</span>
+                            </div>
+                            <div class="bg-white/[0.03] rounded-2xl p-3.5 border border-white/[0.06]">
+                                <span class="text-[11px] text-gray-400 block">NDVI / Umidade Solo</span>
+                                <span id="plot-ndvi-moisture" class="font-display font-bold text-base text-emerald-300 mt-0.5 block">0.87 • 34%</span>
+                            </div>
+                            <div class="bg-white/[0.03] rounded-2xl p-3.5 border border-white/[0.06]">
+                                <span class="text-[11px] text-gray-400 block">Produtividade Est.</span>
+                                <span id="plot-yield" class="font-display font-bold text-base text-white mt-0.5 block">74.5 sc/ha</span>
+                            </div>
+                        </div>
+
+                        <!-- Recomendação Agronômica -->
+                        <div class="bg-emerald-500/[0.07] rounded-2xl p-4 border border-emerald-400/20">
+                            <div class="flex items-center gap-2 text-xs font-bold text-lime-300 mb-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Recomendação Agronômica</span>
+                            </div>
+                            <p id="plot-recommendation" class="text-xs text-gray-200 leading-relaxed">
+                                Manter monitoramento preventivo de ferrugem-asiática nas bordaduras sul. Janela de pulverização favorável nas próximas horas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Ação do Painel Lateral -->
+                    <button onclick="focusSelectedPlot()" class="w-full py-3 px-4 rounded-xl bg-white/[0.06] hover:bg-emerald-500 hover:text-[#0a130e] text-white border border-white/10 hover:border-emerald-400 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="crosshair" class="w-4 h-4"></i>
+                        <span>Centralizar Talhão no Mapa</span>
+                    </button>
+                </aside>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         5. RODAPÉ DARK FOREST
+         ===================================================================== -->
+    <footer class="border-t border-white/[0.08] bg-[#080f0b] py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="sprout" class="w-4 h-4 text-emerald-400"></i>
+                <span class="font-display font-bold text-white">AgroSync</span>
+                <span>• Plataforma de Inteligência Climática e Agricultura de Precisão</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Dados Orbitais Sentinel-2 & Telemetria Local</span>
+                <span class="text-emerald-400 font-semibold">• Sistema Online</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT: DADOS AGRONÔMICOS, CLIMA & MAPA INTERATIVO LEAFLET
+         ===================================================================== -->
+    <script>
+        // Base de Dados Completa por Propriedade Rural
+        const FARMS_DATA = {
+            sorriso: {
+                name: 'Fazenda Santa Clara',
+                city: 'Sorriso - MT',
+                center: [-12.5425, -55.7211],
+                zoom: 13,
+                areaTotal: '2.480 ha',
+                ndviAvg: '0.84',
+                ndviTrend: '+0.04 sem',
+                rain7d: '48 mm',
+                weather: {
+                    temp: 27,
+                    feelsLike: 29,
+                    condition: 'Parcialmente Nublado',
+                    icon: 'cloud-sun',
+                    humidity: '68%',
+                    wind: '9.5 km/h NE',
+                    rainToday: '4.2 mm',
+                    eto: '4.6 mm/d',
+                    dewPoint: '20.5°C',
+                    leafWetness: '35 min',
+                    deltaT: 5.4,
+                    deltaStatus: 'Faixa Ótima',
+                    sprayStatus: 'IDEAL',
+                    sprayDesc: 'Baixo risco de deriva/evaporação',
+                    alertTitle: 'Condição Favorável para Aplicação Foliar',
+                    alertDesc: 'Umidade relativa em 68% e ventos leves de 9.5 km/h garantem excelente deposição de gotas nas próximas 4 horas.',
+                    alertBadge: 'Operação Liberada',
+                    forecast: [
+                        { day: 'Hoje', icon: 'cloud-sun', min: 21, max: 29, rain: '4mm' },
+                        { day: 'Ter', icon: 'cloud-rain', min: 20, max: 27, rain: '14mm' },
+                        { day: 'Qua', icon: 'cloud-lightning', min: 20, max: 26, rain: '18mm' },
+                        { day: 'Qui', icon: 'cloud-sun', min: 21, max: 30, rain: '2mm' },
+                        { day: 'Sex', icon: 'sun', min: 22, max: 32, rain: '0mm' },
+                        { day: 'Sáb', icon: 'cloud-sun', min: 21, max: 31, rain: '3mm' },
+                        { day: 'Dom', icon: 'cloud-rain', min: 20, max: 28, rain: '7mm' }
+                    ]
+                },
+                plots: [
+                    {
+                        id: 'T01',
+                        name: 'Talhão 01 • Pivô Central',
+                        crop: 'Soja Intacta RR2 PRO • Safra 2026/27',
+                        area: '640 ha',
+                        stage: 'R5.1 (Granação)',
+                        ndvi: 0.87,
+                        moisture: 34,
+                        yieldEst: '74.5 sc/ha',
+                        health: 'Vigor Alto',
+                        recommendation: 'Manter monitoramento preventivo de ferrugem-asiática nas bordaduras sul. Janela de pulverização favorável nas próximas horas.',
+                        coords: [
+                            [-12.5310, -55.7340],
+                            [-12.5310, -55.7160],
+                            [-12.5430, -55.7160],
+                            [-12.5430, -55.7340]
+                        ]
+                    },
+                    {
+                        id: 'T02',
+                        name: 'Talhão 02 • Chapadão Norte',
+                        crop: 'Soja Ciclo Médio • Safra 2026/27',
+                        area: '720 ha',
+                        stage: 'R4 (Vagem Plena)',
+                        ndvi: 0.85,
+                        moisture: 31,
+                        yieldEst: '71.8 sc/ha',
+                        health: 'Vigor Alto',
+                        recommendation: 'Excelente uniformidade de dossel. Programar aplicação foliar de boro e potássio para enchimento de grãos.',
+                        coords: [
+                            [-12.5310, -55.7140],
+                            [-12.5310, -55.6960],
+                            [-12.5430, -55.6960],
+                            [-12.5430, -55.7140]
+                        ]
+                    },
+                    {
+                        id: 'T03',
+                        name: 'Talhão 03 • Várzea Sul',
+                        crop: 'Milho Safrinha (Pré-plantio)',
+                        area: '580 ha',
+                        stage: 'Dessecação',
+                        ndvi: 0.62,
+                        moisture: 39,
+                        yieldEst: '128.0 sc/ha',
+                        health: 'Atenção Hídrica',
+                        recommendation: 'Teor de umidade elevado na baixada sul. Aguardar 24h de insolação antes da entrada das semeadoras.',
+                        coords: [
+                            [-12.5450, -55.7340],
+                            [-12.5450, -55.7160],
+                            [-12.5570, -55.7160],
+                            [-12.5570, -55.7340]
+                        ]
+                    },
+                    {
+                        id: 'T04',
+                        name: 'Talhão 04 • Reserva Leste',
+                        crop: 'Algodão Adensado • Safra 2026/27',
+                        area: '540 ha',
+                        stage: 'B4 (Botão Floral)',
+                        ndvi: 0.89,
+                        moisture: 33,
+                        yieldEst: '315 @/ha',
+                        health: 'Vigor Máximo',
+                        recommendation: 'Aplicar regulador de crescimento conforme taxa variável gerada pelo mapa NDVI de alta resolução.',
+                        coords: [
+                            [-12.5450, -55.7140],
+                            [-12.5450, -55.6960],
+                            [-12.5570, -55.6960],
+                            [-12.5570, -55.7140]
+                        ]
+                    }
+                ]
+            },
+            rioverde: {
+                name: 'Fazenda Boa Esperança',
+                city: 'Rio Verde - GO',
+                center: [-17.7924, -50.9192],
+                zoom: 13,
+                areaTotal: '1.950 ha',
+                ndviAvg: '0.79',
+                ndviTrend: '+0.02 sem',
+                rain7d: '22 mm',
+                weather: {
+                    temp: 31,
+                    feelsLike: 33,
+                    condition: 'Sol com Poucas Nuvens',
+                    icon: 'sun',
+                    humidity: '49%',
+                    wind: '14.2 km/h E',
+                    rainToday: '0.0 mm',
+                    eto: '5.8 mm/d',
+                    dewPoint: '18.9°C',
+                    leafWetness: '0 min',
+                    deltaT: 8.6,
+                    deltaStatus: 'Atenção • Adjuvante',
+                    sprayStatus: 'ATENÇÃO',
+                    sprayDesc: 'Uso obrigatório de antideriva/óleo',
+                    alertTitle: 'Alerta de Delta T Elevado (8.6°C)',
+                    alertDesc: 'Baixa umidade relativa (49%) aumenta o risco de evaporação de gotas finas. Utilize pontas de gota grossa e adjuvante.',
+                    alertBadge: 'Restrição Moderada',
+                    forecast: [
+                        { day: 'Hoje', icon: 'sun', min: 20, max: 32, rain: '0mm' },
+                        { day: 'Ter', icon: 'sun', min: 21, max: 33, rain: '0mm' },
+                        { day: 'Qua', icon: 'cloud-sun', min: 20, max: 31, rain: '2mm' },
+                        { day: 'Qui', icon: 'cloud-rain', min: 19, max: 28, rain: '12mm' },
+                        { day: 'Sex', icon: 'cloud-sun', min: 19, max: 29, rain: '5mm' },
+                        { day: 'Sáb', icon: 'sun', min: 20, max: 31, rain: '0mm' },
+                        { day: 'Dom', icon: 'cloud-sun', min: 20, max: 30, rain: '3mm' }
+                    ]
+                },
+                plots: [
+                    {
+                        id: 'RV01',
+                        name: 'Talhão 01 • Espigão',
+                        crop: 'Soja Precoce • Safra 2026/27',
+                        area: '680 ha',
+                        stage: 'R5.3 (Enchimento)',
+                        ndvi: 0.82,
+                        moisture: 25,
+                        yieldEst: '69.0 sc/ha',
+                        health: 'Estresse Leve',
+                        recommendation: 'Déficit hídrico moderado detectado na face oeste. Priorizar irrigação suplementar no pivô 01.',
+                        coords: [
+                            [-17.7810, -50.9320],
+                            [-17.7810, -50.9140],
+                            [-17.7920, -50.9140],
+                            [-17.7920, -50.9320]
+                        ]
+                    },
+                    {
+                        id: 'RV02',
+                        name: 'Talhão 02 • Córrego Fundo',
+                        crop: 'Milho Alto Potencial',
+                        area: '650 ha',
+                        stage: 'VT (Pendoamento)',
+                        ndvi: 0.84,
+                        moisture: 30,
+                        yieldEst: '142.0 sc/ha',
+                        health: 'Vigor Alto',
+                        recommendation: 'Fase crítica de demanda hídrica. Monitorar cigarrinha-do-milho nas armadilhas georreferenciadas.',
+                        coords: [
+                            [-17.7810, -50.9120],
+                            [-17.7810, -50.8960],
+                            [-17.7920, -50.8960],
+                            [-17.7920, -50.9120]
+                        ]
+                    },
+                    {
+                        id: 'RV03',
+                        name: 'Talhão 03 • Cerradinho',
+                        crop: 'Sorgo Granífero',
+                        area: '620 ha',
+                        stage: 'V8 (Vegetativo)',
+                        ndvi: 0.71,
+                        moisture: 23,
+                        yieldEst: '88.0 sc/ha',
+                        health: 'Estável',
+                        recommendation: 'Cultura tolerante ao veranico atual. Realizar adubação nitrogenada de cobertura antes da chuva de quinta.',
+                        coords: [
+                            [-17.7940, -50.9280],
+                            [-17.7940, -50.9040],
+                            [-17.8050, -50.9040],
+                            [-17.8050, -50.9280]
+                        ]
+                    }
+                ]
+            },
+            londrina: {
+                name: 'Estância Araucária',
+                city: 'Londrina - PR',
+                center: [-23.3103, -51.1628],
+                zoom: 13,
+                areaTotal: '1.420 ha',
+                ndviAvg: '0.88',
+                ndviTrend: '+0.05 sem',
+                rain7d: '64 mm',
+                weather: {
+                    temp: 24,
+                    feelsLike: 25,
+                    condition: 'Céu Limpo com Brisa',
+                    icon: 'cloud-sun',
+                    humidity: '74%',
+                    wind: '7.8 km/h SE',
+                    rainToday: '1.5 mm',
+                    eto: '3.9 mm/d',
+                    dewPoint: '19.1°C',
+                    leafWetness: '50 min',
+                    deltaT: 4.1,
+                    deltaStatus: 'Excelente',
+                    sprayStatus: 'IDEAL',
+                    sprayDesc: 'Condição atmosférica perfeita',
+                    alertTitle: 'Excelente Janela Operacional no Norte do Paraná',
+                    alertDesc: 'Temperatura amena (24°C) e Delta T de 4.1°C proporcionam máxima eficiência agronômica para defensivos e bioinsumos.',
+                    alertBadge: 'Operação Liberada',
+                    forecast: [
+                        { day: 'Hoje', icon: 'cloud-sun', min: 17, max: 25, rain: '1mm' },
+                        { day: 'Ter', icon: 'sun', min: 18, max: 27, rain: '0mm' },
+                        { day: 'Qua', icon: 'cloud-rain', min: 18, max: 24, rain: '22mm' },
+                        { day: 'Qui', icon: 'cloud-rain', min: 17, max: 22, rain: '28mm' },
+                        { day: 'Sex', icon: 'cloud-sun', min: 16, max: 24, rain: '4mm' },
+                        { day: 'Sáb', icon: 'sun', min: 16, max: 26, rain: '0mm' },
+                        { day: 'Dom', icon: 'cloud-sun', min: 17, max: 27, rain: '9mm' }
+                    ]
+                },
+                plots: [
+                    {
+                        id: 'LD01',
+                        name: 'Talhão 01 • Terra Roxa A',
+                        crop: 'Soja Convencional • Safra 2026/27',
+                        area: '510 ha',
+                        stage: 'R5.5 (Maturação Fisiológica)',
+                        ndvi: 0.89,
+                        moisture: 37,
+                        yieldEst: '78.2 sc/ha',
+                        health: 'Vigor Máximo',
+                        recommendation: 'Potencial produtivo recorde em solo argiloso. Preparar logística de colhedoras para os próximos 12 dias.',
+                        coords: [
+                            [-23.2990, -51.1750],
+                            [-23.2990, -51.1580],
+                            [-23.3100, -51.1580],
+                            [-23.3100, -51.1750]
+                        ]
+                    },
+                    {
+                        id: 'LD02',
+                        name: 'Talhão 02 • Encosta Café',
+                        crop: 'Café Arábica Irrigado',
+                        area: '430 ha',
+                        stage: 'Granação de Frutos',
+                        ndvi: 0.90,
+                        moisture: 36,
+                        yieldEst: '54.0 sc/ha',
+                        health: 'Vigor Máximo',
+                        recommendation: 'Monitorar bicho-mineiro nas faces norte expostas ao sol. Umidade do solo em nível ótimo.',
+                        coords: [
+                            [-23.2990, -51.1560],
+                            [-23.2990, -51.1400],
+                            [-23.3100, -51.1400],
+                            [-23.3100, -51.1560]
+                        ]
+                    },
+                    {
+                        id: 'LD03',
+                        name: 'Talhão 03 • Ribeirão',
+                        crop: 'Milho Silagem / Grão',
+                        area: '480 ha',
+                        stage: 'R2 (Grão Bolha D’água)',
+                        ndvi: 0.85,
+                        moisture: 38,
+                        yieldEst: '151.0 sc/ha',
+                        health: 'Vigor Alto',
+                        recommendation: 'Manter acompanhamento de umidade foliar devido ao orvalho matinal prolongado.',
+                        coords: [
+                            [-23.3120, -51.1710],
+                            [-23.3120, -51.1460],
+                            [-23.3220, -51.1460],
+                            [-23.3220, -51.1710]
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Estado Global da Aplicação
+        let currentFarmKey = 'sorriso';
+        let currentLayer = 'satellite';
+        let selectedPlotIndex = 0;
+        let map = null;
+        let baseTileLayer = null;
+        let polygonLayers = [];
+
+        // Notificação Toast Elegante (Sem alert())
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'success' ? 'border-emerald-400/50' : 'border-lime-400/50';
+            const iconColor = type === 'success' ? 'text-emerald-400' : 'text-lime-400';
+
+            toast.className = `pointer-events-auto glass-card ${borderClass} rounded-2xl px-4 py-3 text-xs sm:text-sm text-white flex items-center gap-3 shadow-2xl transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="check-circle-2" class="w-4 h-4 ${iconColor} shrink-0"></i>
+                <span class="font-medium">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Exportar / Sincronizar Relatório
+        function exportReport() {
+            const farm = FARMS_DATA[currentFarmKey];
+            showToast(`Telemetria sincronizada: ${farm.name} (${farm.city})`, 'success');
+        }
+
+        // Inicializar Mapa Leaflet
+        function initMap() {
+            const farm = FARMS_DATA[currentFarmKey];
+            map = L.map('farm-map', {
+                center: farm.center,
+                zoom: farm.zoom,
+                zoomControl: true
+            });
+
+            // Camada Base Satélite (Esri World Imagery)
+            baseTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Imagens © Esri, Earthstar Geographics • AgroSync GIS',
+                maxZoom: 18
+            }).addTo(map);
+
+            // Garante cálculo correto das dimensões do contêiner antes de qualquer animação
+            setTimeout(() => {
+                if (map) map.invalidateSize();
+            }, 150);
+
+            renderPolygons();
+            updateLegend();
+        }
+
+        // Alternar Camada Visual do Mapa (Satélite, NDVI, Umidade do Solo)
+        function setMapLayer(layer) {
+            currentLayer = layer;
+
+            // Atualiza estilo ativo dos botões de camada
+            document.querySelectorAll('.layer-btn').forEach(btn => {
+                btn.className = 'layer-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 text-gray-300 hover:text-white cursor-pointer';
+            });
+
+            const activeBtn = document.getElementById(`layer-btn-${layer}`);
+            if (activeBtn) {
+                activeBtn.className = 'layer-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-emerald-500 text-[#0a130e] shadow cursor-pointer';
+            }
+
+            renderPolygons();
+            updateLegend();
+        }
+
+        // Obter Cor do Polígono Conforme Camada Ativa
+        function getPolygonColor(plot) {
+            if (currentLayer === 'ndvi') {
+                if (plot.ndvi >= 0.85) return '#22c55e';
+                if (plot.ndvi >= 0.75) return '#a3e635';
+                return '#f59e0b';
+            }
+            if (currentLayer === 'moisture') {
+                if (plot.moisture >= 35) return '#0ea5e9';
+                if (plot.moisture >= 28) return '#10b981';
+                return '#f97316';
+            }
+            return '#10b981';
+        }
+
+        // Renderizar Polígonos Interativos dos Talhões no Mapa
+        function renderPolygons() {
+            if (!map) return;
+
+            polygonLayers.forEach(layer => map.removeLayer(layer));
+            polygonLayers = [];
+
+            const farm = FARMS_DATA[currentFarmKey];
+            farm.plots.forEach((plot, index) => {
+                const isSelected = index === selectedPlotIndex;
+                const color = getPolygonColor(plot);
+
+                const polygon = L.polygon(plot.coords, {
+                    color: isSelected ? '#a3e635' : color,
+                    weight: isSelected ? 3.5 : 2,
+                    fillColor: color,
+                    fillOpacity: currentLayer === 'satellite' ? (isSelected ? 0.28 : 0.14) : (isSelected ? 0.58 : 0.44)
+                }).addTo(map);
+
+                polygon.bindPopup(`
+                    <div class="p-1 min-w-[180px]">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">${plot.id} • ${plot.area}</div>
+                        <div class="font-bold text-sm text-white mt-0.5">${plot.name}</div>
+                        <div class="text-xs text-gray-300 mt-1">${plot.crop}</div>
+                        <div class="mt-2 pt-2 border-t border-white/10 flex justify-between text-xs">
+                            <span>NDVI: <strong class="text-lime-400">${plot.ndvi.toFixed(2)}</strong></span>
+                            <span>Solo: <strong class="text-sky-400">${plot.moisture}%</strong></span>
+                        </div>
+                    </div>
+                `);
+
+                polygon.on('click', () => {
+                    selectPlot(index, false);
+                });
+
+                polygonLayers.push(polygon);
+            });
+        }
+
+        // Atualizar Legenda Flutuante do Mapa
+        function updateLegend() {
+            const legendEl = document.getElementById('map-legend');
+            if (currentLayer === 'satellite') {
+                legendEl.innerHTML = `
+                    <div class="text-[11px] font-bold text-white mb-1.5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Perímetros Georreferenciados</span>
+                    </div>
+                    <p class="text-[11px] text-gray-300 leading-snug">Clique sobre qualquer talhão no mapa para inspecionar vigor, estágio e produtividade.</p>
+                `;
+            } else if (currentLayer === 'ndvi') {
+                legendEl.innerHTML = `
+                    <div class="text-[11px] font-bold text-white mb-2">Escala Vigor Vegetativo (NDVI)</div>
+                    <div class="space-y-1.5 text-[11px] text-gray-200">
+                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-[#22c55e]"></span><span>0.85 – 1.00 (Biomassa Densa)</span></div>
+                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-[#a3e635]"></span><span>0.75 – 0.84 (Desenvolvimento Bom)</span></div>
+                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-[#f59e0b]"></span><span>&lt; 0.75 (Solo Exposto / Manejo)</span></div>
+                    </div>
+                `;
+            } else {
+                legendEl.innerHTML = `
+                    <div class="text-[11px] font-bold text-white mb-2">Umidade Volumétrica do Solo (0–20cm)</div>
+                    <div class="space-y-1.5 text-[11px] text-gray-200">
+                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-[#0ea5e9]"></span><span>&ge; 35% (Capacidade de Campo)</span></div>
+                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-[#10b981]"></span><span>28% – 34% (Disponibilidade Ideal)</span></div>
+                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-[#f97316]"></span><span>&lt; 28% (Atenção / Déficit Hídrico)</span></div>
+                    </div>
+                `;
+            }
+        }
+
+        // Selecionar Talhão e Atualizar Ficha Técnica
+        function selectPlot(index, openPopup = true) {
+            selectedPlotIndex = index;
+            const farm = FARMS_DATA[currentFarmKey];
+            const plot = farm.plots[index];
+
+            document.getElementById('plot-name').textContent = plot.name;
+            document.getElementById('plot-crop').textContent = plot.crop;
+            document.getElementById('plot-health-badge').textContent = plot.health;
+            document.getElementById('plot-area').textContent = plot.area;
+            document.getElementById('plot-stage').textContent = plot.stage;
+            document.getElementById('plot-ndvi-moisture').textContent = `${plot.ndvi.toFixed(2)} • ${plot.moisture}%`;
+            document.getElementById('plot-yield').textContent = plot.yieldEst;
+            document.getElementById('plot-recommendation').textContent = plot.recommendation;
+
+            // Atualizar pills de seleção de talhões
+            const pillsContainer = document.getElementById('plot-pills-container');
+            pillsContainer.innerHTML = farm.plots.map((p, i) => {
+                const active = i === index;
+                return `
+                    <button onclick="selectPlot(${i}, true)" class="text-left px-3 py-2 rounded-xl text-xs font-semibold transition-all truncate cursor-pointer ${
+                        active
+                            ? 'bg-emerald-500/20 text-lime-300 border border-emerald-400/50'
+                            : 'bg-white/[0.03] text-gray-300 border border-white/[0.06] hover:bg-white/[0.07]'
+                    }">
+                        ${p.id} • ${p.area}
+                    </button>
+                `;
+            }).join('');
+
+            renderPolygons();
+
+            if (openPopup && polygonLayers[index]) {
+                polygonLayers[index].openPopup();
+            }
+        }
+
+        // Centralizar Mapa no Talhão Selecionado
+        function focusSelectedPlot() {
+            if (!map || !polygonLayers[selectedPlotIndex]) return;
+            map.invalidateSize();
+            const bounds = polygonLayers[selectedPlotIndex].getBounds();
+            if (bounds && bounds.isValid()) {
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+                polygonLayers[selectedPlotIndex].openPopup();
+            }
+        }
+
+        // Atualizar Painel Climático e KPIs do Hero
+        function updateDashboardUI(animateMap = false) {
+            const farm = FARMS_DATA[currentFarmKey];
+            const w = farm.weather;
+
+            // Hero KPIs
+            document.getElementById('hero-badge-location').textContent = `Estação Automática Ativa • ${farm.city}`;
+            document.getElementById('kpi-area').textContent = farm.areaTotal;
+            document.getElementById('kpi-talhoes-count').textContent = `${farm.plots.length} talhões`;
+            document.getElementById('kpi-ndvi').textContent = farm.ndviAvg;
+            document.getElementById('kpi-ndvi-trend').textContent = farm.ndviTrend;
+            document.getElementById('kpi-spray-status').textContent = w.sprayStatus;
+            document.getElementById('kpi-spray-status').className = `font-display font-extrabold text-xl sm:text-2xl ${w.sprayStatus === 'IDEAL' ? 'text-emerald-400' : 'text-amber-400'}`;
+            document.getElementById('kpi-delta-val').textContent = `ΔT ${w.deltaT.toFixed(1)}°C`;
+            document.getElementById('kpi-spray-desc').textContent = w.sprayDesc;
+            document.getElementById('kpi-rain-7d').textContent = farm.rain7d;
+
+            // Alerta Climático
+            const alertBanner = document.getElementById('weather-alert-banner');
+            const alertBadge = document.getElementById('alert-badge');
+            document.getElementById('alert-title').textContent = w.alertTitle;
+            document.getElementById('alert-desc').textContent = w.alertDesc;
+            alertBadge.textContent = w.alertBadge;
+
+            if (w.sprayStatus === 'IDEAL') {
+                alertBanner.classList.remove('border-l-amber-400');
+                alertBanner.classList.add('border-l-lime-400');
+                alertBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 self-start sm:self-center shrink-0';
+            } else {
+                alertBanner.classList.remove('border-l-lime-400');
+                alertBanner.classList.add('border-l-amber-400');
+                alertBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 self-start sm:self-center shrink-0';
+            }
+
+            // Métricas Atuais
+            document.getElementById('weather-city-label').textContent = `${farm.name} • ${farm.city}`;
+            document.getElementById('weather-temp').textContent = `${w.temp}°`;
+            document.getElementById('weather-condition').textContent = `${w.condition} • Sensação ${w.feelsLike}°C`;
+            document.getElementById('metric-humidity').textContent = w.humidity;
+            document.getElementById('metric-wind').textContent = w.wind;
+            document.getElementById('metric-rain').textContent = w.rainToday;
+            document.getElementById('metric-eto').textContent = w.eto;
+            document.getElementById('metric-dew').textContent = w.dewPoint;
+            document.getElementById('metric-leaf').textContent = w.leafWetness;
+
+            // Índice Delta T
+            document.getElementById('delta-t-reading').textContent = `${w.deltaT.toFixed(1)} °C`;
+            document.getElementById('delta-t-tag').textContent = w.deltaStatus;
+            // Mapeamento visual de 0°C..12°C -> 5%..95%
+            const pct = Math.min(95, Math.max(5, (w.deltaT / 12) * 100));
+            document.getElementById('delta-t-pointer').style.left = `${pct}%`;
+
+            // Previsão 7 Dias
+            const forecastGrid = document.getElementById('forecast-7d-grid');
+            forecastGrid.innerHTML = w.forecast.map((item, idx) => `
+                <div class="rounded-2xl p-3 text-center border transition-colors ${
+                    idx === 0
+                        ? 'bg-emerald-500/15 border-emerald-400/35'
+                        : 'bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.06]'
+                }">
+                    <span class="text-xs font-bold ${idx === 0 ? 'text-lime-300' : 'text-gray-300'} block">${item.day}</span>
+                    <div class="my-2 flex justify-center text-emerald-400">
+                        <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div class="text-xs font-bold text-white">${item.max}° <span class="text-gray-400 font-normal">/ ${item.min}°</span></div>
+                    <div class="mt-1 text-[10px] font-semibold text-sky-400">${item.rain}</div>
+                </div>
+            `).join('');
+
+            // Selecionar primeiro talhão da fazenda
+            selectedPlotIndex = 0;
+            selectPlot(0, false);
+
+            // Centralizar mapa na nova fazenda com validação de tamanho/coordenadas
+            if (map && Array.isArray(farm.center) && farm.center.length === 2) {
+                map.invalidateSize();
+                const size = map.getSize();
+                if (animateMap && size.x > 0 && size.y > 0) {
+                    map.flyTo(farm.center, farm.zoom, { duration: 1.1 });
+                } else {
+                    map.setView(farm.center, farm.zoom);
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        // Trocar Fazenda no Seletor Superior
+        function switchFarm(farmKey) {
+            currentFarmKey = farmKey;
+            updateDashboardUI(true);
+            const farm = FARMS_DATA[farmKey];
+            showToast(`Propriedade alterada para ${farm.name} (${farm.city})`, 'info');
+        }
+
+        // Inicialização ao Carregar Página
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initMap();
+            updateDashboardUI(false);
+        });
+
+        // Recalcular mapa ao redimensionar a janela
+        window.addEventListener('resize', () => {
+            if (map) map.invalidateSize();
+        });
+    </script>
+</body>
+</html>
