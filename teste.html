@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRO SYNC - A Tecnologia em Suas Mãos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & Arvo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        forest: {
+                            950: '#0a130e',
+                            900: '#0d1812',
+                            850: '#122219',
+                            800: '#162b1f',
+                        },
+                        neon: {
+                            emerald: '#10b981',
+                            green: '#22c55e',
+                            lime: '#a3e635',
+                        },
+                        agroDark: '#0d1812',
+                        agroLeaf: '#10b981',
+                        agroLime: '#a3e635',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        serifLogo: ['Arvo', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a130e;
+            color: #f3f4f6;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.09) 0%, transparent 45%),
+                radial-gradient(circle at 85% 45%, rgba(163, 230, 53, 0.06) 0%, transparent 45%);
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Dark Forest Cards (Idêntico ao mapa2.html) */
+        .glass-card {
+            background: rgba(13, 24, 18, 0.74);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-card-hover {
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(34, 197, 94, 0.35);
+            box-shadow: 0 16px 38px -6px rgba(16, 185, 129, 0.16);
+            transform: translateY(-2px);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(10px);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 22px rgba(34, 197, 94, 0.32);
+        }
+
+        .agro-logo-text {
+            font-family: 'Plus Jakarta Sans', 'Arvo', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .agro-hero-text {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.75);
+        }
+
+        /* Scrollbar escura elegante */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a130e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f3b2b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-forest-950">
+
+    <!-- GLOBAL SIDE DRAWER (Hamburger Navigation) -->
+    <div id="sideDrawerBackdrop" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden transition-opacity"></div>
+    <aside id="sideDrawer" class="fixed top-0 left-0 h-full w-72 bg-[#0d1812]/95 backdrop-blur-xl border-r border-white/10 text-white z-50 transform -translate-x-full transition-transform duration-300 shadow-2xl flex flex-col justify-between">
+        <div>
+            <div class="p-6 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <span class="agro-logo-text text-xl font-extrabold text-white">Agro<span class="text-emerald-400">Sync</span></span>
+                </div>
+                <button onclick="toggleDrawer(false)" class="p-2 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition" aria-label="Fechar menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <nav class="p-4 space-y-1.5 text-sm">
+                <button onclick="navigateTo('home'); toggleDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/[0.06] hover:text-lime-400 flex items-center space-x-3 font-medium transition">
+                    <span>🏠</span><span>Início (Dashboard)</span>
+                </button>
+                <button onclick="navigateTo('catalog', 'seeds'); toggleDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/[0.06] hover:text-lime-400 flex items-center space-x-3 font-medium transition">
+                    <span>🌱</span><span>Sementes e Grãos</span>
+                </button>
+                <button onclick="navigateTo('catalog', 'livestock'); toggleDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/[0.06] hover:text-lime-400 flex items-center space-x-3 font-medium transition">
+                    <span>🐄</span><span>Pecuária (Livestock)</span>
+                </button>
+                <button onclick="navigateTo('catalog', 'machinery'); toggleDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/[0.06] hover:text-lime-400 flex items-center space-x-3 font-medium transition">
+                    <span>🚜</span><span>Máquinas Agrícolas</span>
+                </button>
+                <button onclick="window.location.href='mapa2.html'" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/[0.06] text-emerald-300 hover:text-lime-400 flex items-center space-x-3 font-medium transition">
+                    <span>🛰️</span><span>Clima & Mapa de Talhões</span>
+                </button>
+                <div class="border-t border-white/10 my-2 pt-2">
+                    <button onclick="navigateTo('post'); toggleDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#0a130e] hover:from-emerald-400 hover:to-lime-300 flex items-center space-x-3 font-bold transition neon-glow">
+                        <span>➕</span><span>Postar Produto</span>
+                    </button>
+                </div>
+                <button onclick="openCartModal(); toggleDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/[0.06] flex items-center justify-between font-medium transition">
+                    <div class="flex items-center space-x-3"><span>🛒</span><span>Meu Carrinho</span></div>
+                    <span id="drawerCartCount" class="bg-emerald-500/20 text-lime-300 border border-emerald-400/30 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                </button>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-white/10">
+            <div class="px-4 py-2 text-xs text-gray-400 mb-2">Logado como: <strong id="drawerUserLabel" class="text-emerald-300">Produtor Rural</strong></div>
+            <button onclick="logoutUser(); toggleDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl hover:bg-rose-500/20 text-rose-300 flex items-center space-x-3 font-medium transition">
+                <span>🚪</span><span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- GLOBAL TOAST / MESSAGE NOTIFICATION -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2.5 pointer-events-none"></div>
+
+    <!-- GLOBAL MODAL CONTAINER -->
+    <div id="globalModalBackdrop" onclick="closeGlobalModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div id="globalModalContent" onclick="event.stopPropagation()" class="glass-card border border-white/15 text-gray-100 rounded-3xl max-w-lg w-full p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+            <!-- Dynamic Modal Content -->
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION CONTAINER -->
+    <main id="appRoot" class="flex-1 flex flex-col"></main>
+
+    <script>
+        // ==========================================
+        // 1. INITIAL PRODUCT DATA
+        // ==========================================
+        const initialProducts = [
+            // SEEDS AND GRAINS
+            {
+                id: 'seed-1',
+                category: 'seeds',
+                title: 'Sementes de Milho',
+                detailTitle: 'Sementes de Milho Híbrido Alta Produtividade',
+                location: 'Mamborê - PR',
+                price: 0.99,
+                image: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80',
+                description: 'Sementes de milho selecionadas com alto vigor germinativo, resistência a pragas foliares e excelente adaptação ao clima do Paraná e Centro-Oeste. Ideal para safra e safrinha.'
+            },
+            {
+                id: 'seed-2',
+                category: 'seeds',
+                title: 'Semente de Soja',
+                detailTitle: 'Semente de Soja Intacta RR2 PRO',
+                location: 'Mamborê - PR',
+                price: 16.90,
+                image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80',
+                description: 'Cultivar de soja com ciclo precoce, alto teto produtivo e tolerância ao acamamento. Tratamento industrial de sementes incluso para proteção inicial.'
+            },
+            {
+                id: 'seed-3',
+                category: 'seeds',
+                title: 'Sementes de Coentro',
+                detailTitle: 'Sementes de Coentro Verdão Selecionadas',
+                location: 'Maringá - PR',
+                price: 6.50,
+                image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80',
+                description: 'Sementes de coentro de folhagem vigorosa, aroma intenso e colheita rápida (35 a 45 dias). Ótima resistência ao pendoamento precoce.'
+            },
+            {
+                id: 'seed-4',
+                category: 'seeds',
+                title: 'Sementes de Arroz',
+                detailTitle: 'Sementes de Arroz Irrigado e Sequeiro',
+                location: 'Minas Gerais - MG',
+                price: 76.20,
+                image: 'https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=80',
+                description: 'Grãos longos e finos com excelente rendimento de engenho, alta pureza varietal e resistência à brusone.'
+            },
+            {
+                id: 'seed-5',
+                category: 'seeds',
+                title: 'Feijão',
+                detailTitle: 'Sementes de Feijão Carioca Pérola',
+                location: 'São Paulo - SP',
+                price: 2.50,
+                image: 'https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=800&q=80',
+                description: 'Sementes certificadas de feijão carioca com grãos claros, rápido cozimento e excelente desempenho produtivo.'
+            },
+            {
+                id: 'seed-6',
+                category: 'seeds',
+                title: 'Semente de Algodão',
+                detailTitle: 'Sementes de Algodão Selecionados',
+                location: 'Sorriso - MT',
+                price: 800.00,
+                image: 'https://images.unsplash.com/photo-1594897030264-ab7d87efc473?auto=format&fit=crop&w=800&q=80',
+                description: 'Sementes de algodão deslintadas quimicamente de alta qualidade genética. Fibra longa, resistência a nematóides e alto rendimento de pluma no cerrado.'
+            },
+
+            // LIVESTOCK FARMING
+            {
+                id: 'live-1',
+                category: 'livestock',
+                title: 'Boi Nelore Adulto - UNIDADE',
+                detailTitle: 'Boi Nelore Adulto P.O. - UNIDADE',
+                location: 'Mamborê - PR',
+                price: 3562.90,
+                image: 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=800&q=80',
+                description: 'Exemplar Nelore de excelente estrutura óssea, ganho de peso comprovado a pasto, vacinação rigorosamente em dia e GTA emitida na retirada.'
+            },
+            {
+                id: 'live-2',
+                category: 'livestock',
+                title: 'Galinha caipira - UNIDADE',
+                detailTitle: 'Galinha Caipira Poedeira - UNIDADE',
+                location: 'Mamborê - PR',
+                price: 150.90,
+                image: 'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=800&q=80',
+                description: 'Ave rústica criada solta, ideal para produção de ovos caipiras de gema pigmentada e excelente adaptação a sítios e chácaras.'
+            },
+            {
+                id: 'live-3',
+                category: 'livestock',
+                title: 'Pavão arlequim - UNIDADE',
+                detailTitle: 'Pavão Arlequim Ornamental - UNIDADE',
+                location: 'Maringá - PR',
+                price: 1750.90,
+                image: 'https://images.unsplash.com/photo-1511208687438-2c5a5abb810c?auto=format&fit=crop&w=800&q=80',
+                description: 'Ave ornamental de plumagem exuberante e saudável, criada em criatório legalizado com acompanhamento veterinário.'
+            },
+            {
+                id: 'live-4',
+                category: 'livestock',
+                title: 'Porco filhote - UNIDADE',
+                detailTitle: 'Leitão / Porco Filhote Desmamado - UNIDADE',
+                location: 'Paraguai - PY',
+                price: 500.80,
+                image: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=800&q=80',
+                description: 'Leitão saudável, vermifugado e vacinado, com ótima conversão alimentar para engorda ou criação.'
+            },
+            {
+                id: 'live-5',
+                category: 'livestock',
+                title: 'Pato - UNIDADE',
+                detailTitle: 'Pato Branco Rural - UNIDADE',
+                location: 'São Paulo - SP',
+                price: 90.00,
+                image: 'https://images.unsplash.com/photo-1459682687441-7761439a709d?auto=format&fit=crop&w=800&q=80',
+                description: 'Pato jovem muito resistente e dócil, ideal para propriedades rurais com açudes ou áreas alagadas.'
+            },
+            {
+                id: 'live-6',
+                category: 'livestock',
+                title: 'Papagaio - UNIDADE',
+                detailTitle: 'Papagaio Verdadeiro Anilhado - UNIDADE',
+                location: 'Rio de Janeiro - RJ',
+                price: 4000.00,
+                image: 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=800&q=80',
+                description: 'Ave silvestre legalizada com anilha oficial IBAMA e nota fiscal de criadouro autorizado. Muito dócil e vocal.'
+            },
+
+            // MACHINERY
+            {
+                id: 'mach-1',
+                category: 'machinery',
+                title: 'Trator agrícola John Deere 6R 250',
+                detailTitle: 'Trator Agrícola John Deere 6R 250 4x4',
+                location: 'Campo Mourão - PR',
+                price: 2000000.00,
+                image: 'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=800&q=80',
+                description: 'Potência nominal de 250 cv, transmissão AutoPowr, piloto automático integrado JDLink e cabine CommandView III com ar-condicionado.'
+            },
+            {
+                id: 'mach-2',
+                category: 'machinery',
+                title: 'Colheitadeira de grãos John Deere Série S S550',
+                detailTitle: 'Colheitadeira de Grãos John Deere Série S S550',
+                location: 'Campo Mourão - PR',
+                price: 670000.00,
+                image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80',
+                description: 'Sistema de rotor único TriStream, baixa perda de grãos, plataforma draper de alta vazão e telemetria completa.'
+            },
+            {
+                id: 'mach-3',
+                category: 'machinery',
+                title: 'Pá carregadeira articulada Gehl',
+                detailTitle: 'Pá Carregadeira Articulada Gehl Compacta',
+                location: 'Maringá - PR',
+                price: 700000.00,
+                image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80',
+                description: 'Excelente manobrabilidade em espaços reduzidos, tração hidrostática nas 4 rodas e alta capacidade de elevação.'
+            },
+            {
+                id: 'mach-4',
+                category: 'machinery',
+                title: 'Escavadeira hidráulica de esteiras Sinomach ZG135S',
+                detailTitle: 'Escavadeira Hidráulica de Esteiras Sinomach ZG135S',
+                location: 'Curitiba - PR',
+                price: 700000.00,
+                image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80',
+                description: 'Ideal para abertura de canais de irrigação, curvas de nível e terraplanagem pesada na fazenda.'
+            },
+            {
+                id: 'mach-5',
+                category: 'machinery',
+                title: 'Drone agrícola pulverizador IoTechWorld Agribot A6',
+                detailTitle: 'Drone Agrícola Pulverizador IoTechWorld Agribot A6',
+                location: 'São Paulo - SP',
+                price: 85000.00,
+                image: 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80',
+                description: 'Tanque de 30 litros, radar anticolisão omnidirecional, mapeamento RTK centimétrico e bicos centrífugos de ultra baixo volume.'
+            },
+            {
+                id: 'mach-6',
+                category: 'machinery',
+                title: 'Trator agricola Massey Ferguson 4290 Turbo',
+                detailTitle: 'Trator Agrícola Massey Ferguson 4290 Turbo 4x4',
+                location: 'Rio Grande do Sul - RS',
+                price: 275000.00,
+                image: 'https://images.unsplash.com/photo-1530267981375-f0de937f5f13?auto=format&fit=crop&w=800&q=80',
+                description: 'Motor AGCO Power turbinado de 105 cv, baixo consumo de combustível, mecânica simples e robusta para o dia a dia no campo.'
+            }
+        ];
+
+        // ==========================================
+        // 2. PERSISTENT APPLICATION STATE & ROUTER
+        // ==========================================
+        const savedAuth = localStorage.getItem('agrosync_logged_in') === 'true';
+        const savedUser = localStorage.getItem('agrosync_user') || 'lui*****@gmail.com';
+        const savedCart = JSON.parse(localStorage.getItem('agrosync_cart') || '[]');
+
+        const state = {
+            currentScreen: savedAuth ? 'home' : 'welcome',
+            catalogCategory: 'seeds',
+            selectedProduct: initialProducts[5],
+            searchQuery: '',
+            userEmail: savedUser,
+            isLoggedIn: savedAuth,
+            products: [...initialProducts],
+            cart: savedCart,
+            carouselSlide: 0,
+            uploadedImagePreview: null
+        };
+
+        // Sincroniza estado com a URL (hash) para que o botão "Voltar" do navegador funcione
+        function parseRouteFromHash() {
+            const rawHash = window.location.hash.replace('#', '');
+            if (!rawHash) {
+                state.currentScreen = state.isLoggedIn ? 'home' : 'welcome';
+                return;
+            }
+            const [screen, param] = rawHash.split('/');
+            const authScreens = ['welcome', 'login-user', 'login-google', 'login-email', 'login-phone'];
+
+            if (!state.isLoggedIn && !authScreens.includes(screen)) {
+                state.currentScreen = 'welcome';
+                return;
+            }
+
+            state.currentScreen = screen || (state.isLoggedIn ? 'home' : 'welcome');
+            if (screen === 'catalog' && param) {
+                state.catalogCategory = param;
+            } else if (screen === 'detail' && param) {
+                const found = state.products.find(p => p.id === param);
+                if (found) state.selectedProduct = found;
+            }
+        }
+
+        function navigateTo(screen, param = null, pushHistory = true) {
+            state.currentScreen = screen;
+            if (screen === 'catalog' && param) {
+                state.catalogCategory = param;
+                state.searchQuery = '';
+            }
+            if (screen === 'detail' && param) {
+                const found = state.products.find(p => p.id === param);
+                if (found) state.selectedProduct = found;
+            }
+
+            if (pushHistory) {
+                const hashValue = param ? `#${screen}/${param}` : `#${screen}`;
+                history.pushState({ screen, param }, '', hashValue);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        // Escuta o botão "Voltar" / "Avançar" do navegador
+        window.addEventListener('popstate', () => {
+            parseRouteFromHash();
+            render();
+        });
+
+        // ==========================================
+        // 3. HELPER FUNCTIONS & FORMATTING
+        // ==========================================
+        function formatCurrencyBRL(value) {
+            return Number(value).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const borderClass = type === 'error' ? 'border-rose-500/60' : 'border-emerald-400/50';
+            toast.className = `pointer-events-auto glass-card ${borderClass} rounded-2xl px-4 py-3 text-xs sm:text-sm text-white flex items-center gap-3 shadow-2xl fade-in`;
+            toast.innerHTML = `
+                <span>${type === 'error' ? '⚠️' : '✅'}</span>
+                <span class="font-medium">${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Logo padronizada com o design Dark Forest do mapa2.html
+        function renderAgroLogo(size = 'large', subtitle = '') {
+            if (size === 'small') {
+                return `
+                    <div onclick="navigateTo('home')" class="cursor-pointer inline-flex items-center gap-2.5 group select-none">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 to-lime-400/10 border border-emerald-400/30 flex items-center justify-center text-lime-400 group-hover:scale-105 transition-transform shadow-inner">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">
+                                Agro<span class="text-emerald-400">Sync</span>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (size === 'header-center') {
+                return `
+                    <div onclick="navigateTo('home')" class="cursor-pointer flex flex-col items-center justify-center select-none py-1 group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-lime-400/10 border border-emerald-400/35 flex items-center justify-center text-lime-400 group-hover:scale-105 transition-transform">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+                                </svg>
+                            </div>
+                            <span class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-white">
+                                Agro<span class="text-emerald-400">Sync</span>
+                            </span>
+                        </div>
+                        ${subtitle ? `<span class="text-emerald-300/80 text-xs sm:text-sm font-semibold uppercase tracking-widest mt-1.5">${subtitle}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            // Banner para telas de login
+            return `
+                <div class="w-full max-w-xl mx-auto px-4">
+                    <div class="glass-card border border-emerald-400/25 rounded-3xl py-5 px-8 flex items-center justify-center gap-4 shadow-2xl">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-lime-400/15 border border-emerald-400/40 flex items-center justify-center text-lime-400">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <span class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white block">
+                                Agro<span class="text-emerald-400">Sync</span>
+                            </span>
+                            <span class="text-xs font-semibold text-emerald-300/75 uppercase tracking-widest">Inteligência Agronômica & Marketplace</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 4. AUTH ACTIONS
+        // ==========================================
+        function completeLogin(identifier = 'Produtor Rural') {
+            state.isLoggedIn = true;
+            state.userEmail = identifier || 'Produtor Rural';
+            localStorage.setItem('agrosync_logged_in', 'true');
+            localStorage.setItem('agrosync_user', state.userEmail);
+            document.getElementById('drawerUserLabel').textContent = state.userEmail;
+            showToast(`Bem-vindo(a) ao AgroSync, ${state.userEmail}!`);
+            navigateTo('home');
+        }
+
+        function logoutUser() {
+            state.isLoggedIn = false;
+            localStorage.removeItem('agrosync_logged_in');
+            localStorage.removeItem('agrosync_user');
+            showToast('Você saiu da sua conta.');
+            navigateTo('welcome');
+        }
+
+        function toggleDrawer(open) {
+            const drawer = document.getElementById('sideDrawer');
+            const backdrop = document.getElementById('sideDrawerBackdrop');
+            if (open) {
+                drawer.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 5. CART & MODALS
+        // ==========================================
+        function saveCart() {
+            localStorage.setItem('agrosync_cart', JSON.stringify(state.cart));
+        }
+
+        function addToCart(productId) {
+            const prod = state.products.find(p => p.id === productId);
+            if (!prod) return;
+            const existing = state.cart.find(item => item.product.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.cart.push({ product: prod, qty: 1 });
+            }
+            saveCart();
+            updateCartBadges();
+            showToast(`"${prod.title}" adicionado ao carrinho!`);
+        }
+
+        function updateCartBadges() {
+            const totalItems = state.cart.reduce((acc, item) => acc + item.qty, 0);
+            const drawerBadge = document.getElementById('drawerCartCount');
+            if (drawerBadge) drawerBadge.textContent = totalItems;
+            const headerBadge = document.getElementById('headerCartBadge');
+            if (headerBadge) {
+                headerBadge.textContent = totalItems;
+                headerBadge.classList.toggle('hidden', totalItems === 0);
+            }
+        }
+
+        function openGlobalModal(htmlContent) {
+            document.getElementById('globalModalContent').innerHTML = htmlContent;
+            document.getElementById('globalModalBackdrop').classList.remove('hidden');
+        }
+
+        function closeGlobalModal() {
+            document.getElementById('globalModalBackdrop').classList.add('hidden');
+        }
+
+        function openCartModal() {
+            const total = state.cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+            const itemsHtml = state.cart.length === 0
+                ? `<p class="text-gray-400 text-center py-8">Seu carrinho está vazio no momento.</p>`
+                : state.cart.map(item => `
+                    <div class="flex items-center justify-between py-3 border-b border-white/10">
+                        <div class="flex items-center space-x-3">
+                            <img src="${item.product.image}" alt="${item.product.title}" class="w-14 h-14 rounded-xl object-cover border border-white/10">
+                            <div>
+                                <p class="font-semibold text-sm text-white">${item.product.title}</p>
+                                <p class="text-xs text-gray-400">Qtd: ${item.qty} × ${formatCurrencyBRL(item.product.price)}</p>
+                            </div>
+                        </div>
+                        <span class="font-bold text-lime-400 text-sm">${formatCurrencyBRL(item.product.price * item.qty)}</span>
+                    </div>
+                `).join('');
+
+            openGlobalModal(`
+                <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">🛒 Carrinho AgroSync</h3>
+                    <button onclick="closeGlobalModal()" class="text-gray-400 hover:text-white text-2xl leading-none">×</button>
+                </div>
+                <div class="space-y-2 max-h-72 overflow-y-auto">${itemsHtml}</div>
+                ${state.cart.length > 0 ? `
+                    <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                        <span class="font-semibold text-gray-300">Total estimado:</span>
+                        <span class="font-display text-xl font-extrabold text-lime-400">${formatCurrencyBRL(total)}</span>
+                    </div>
+                    <div class="mt-5 flex gap-3">
+                        <button onclick="state.cart=[]; saveCart(); updateCartBadges(); closeGlobalModal(); showToast('Carrinho limpo!');" class="px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-gray-300 hover:text-white font-semibold text-sm">Limpar</button>
+                        <button onclick="state.cart=[]; saveCart(); updateCartBadges(); closeGlobalModal(); showToast('Pedido finalizado com sucesso! Entraremos em contato.');" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#0a130e] font-bold text-sm hover:from-emerald-400 hover:to-lime-300 neon-glow">Finalizar Compra</button>
+                    </div>
+                ` : ''}
+            `);
+        }
+
+        function openBuyNowModal(productId) {
+            const prod = state.products.find(p => p.id === productId) || state.selectedProduct;
+            const qtyEl = document.getElementById('stockSelect');
+            const qty = qtyEl ? parseInt(qtyEl.value, 10) : 1;
+            const total = prod.price * qty;
+
+            openGlobalModal(`
+                <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <h3 class="font-display text-xl font-bold text-white">Finalizar Compra Direta</h3>
+                    <button onclick="closeGlobalModal()" class="text-gray-400 hover:text-white text-2xl">×</button>
+                </div>
+                <div class="flex items-center space-x-4 bg-white/[0.04] border border-white/10 p-4 rounded-2xl mb-4">
+                    <img src="${prod.image}" class="w-20 h-20 rounded-xl object-cover" alt="${prod.title}">
+                    <div>
+                        <h4 class="font-bold text-white">${prod.detailTitle || prod.title}</h4>
+                        <p class="text-xs text-gray-400 mt-0.5">📍 ${prod.location}</p>
+                        <p class="text-sm font-semibold text-gray-300 mt-1">Quantidade: ${qty} un.</p>
+                        <p class="font-display text-lg font-extrabold text-lime-400">${formatCurrencyBRL(total)}</p>
+                    </div>
+                </div>
+                <div class="space-y-2 text-sm text-gray-300 mb-5">
+                    <p class="text-emerald-400 font-semibold">✓ Frete grátis com entrega em até 7 dias</p>
+                    <p>✓ Parcelamento em até 10x de ${formatCurrencyBRL(total / 10)} sem juros</p>
+                </div>
+                <button onclick="closeGlobalModal(); showToast('Compra de ${prod.title} confirmada com sucesso!');" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-[#0a130e] font-bold neon-glow transition">
+                    Confirmar Pedido Agora
+                </button>
+            `);
+        }
+
+        function openInfoModal(type) {
+            if (type === 'onde-comprar') {
+                openGlobalModal(`
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                        <h3 class="font-display text-xl font-bold text-white">📍 Onde Comprar • Lojas Parceiras</h3>
+                        <button onclick="closeGlobalModal()" class="text-gray-400 hover:text-white text-2xl">×</button>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+                            <p class="font-bold text-lime-300">AgroSync Center - Mamborê / PR</p>
+                            <p class="text-gray-300 mt-0.5">Av. Manoel Ribas, 1420 - Sementes, Fertilizantes e Peças</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+                            <p class="font-bold text-lime-300">AgroSync Máquinas - Campo Mourão / PR</p>
+                            <p class="text-gray-300 mt-0.5">Rod. BR-158, Km 204 - Concessionária Autorizada</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+                            <p class="font-bold text-lime-300">AgroSync Cerrado - Sorriso / MT</p>
+                            <p class="text-gray-300 mt-0.5">Av. Natalino João Brescansin, 890 - Grãos e Algodão</p>
+                        </div>
+                    </div>
+                `);
+            } else if (type === 'cooperativas') {
+                openGlobalModal(`
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                        <h3 class="font-display text-xl font-bold text-white">🏢 Cooperativas Locais Integradas</h3>
+                        <button onclick="closeGlobalModal()" class="text-gray-400 hover:text-white text-2xl">×</button>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="p-3.5 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.07]">
+                            <p class="font-bold text-emerald-300">COAMO Agroindustrial Cooperativa</p>
+                            <p class="text-gray-300 mt-0.5">Recebimento de grãos, assistência técnica e crédito rural.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.07]">
+                            <p class="font-bold text-emerald-300">COCAMAR Cooperativa Agroindustrial</p>
+                            <p class="text-gray-300 mt-0.5">Insumos, sementes certificadas e integração lavoura-pecuária.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.07]">
+                            <p class="font-bold text-emerald-300">Cooperativa Agrária Agroindustrial</p>
+                            <p class="text-gray-300 mt-0.5">Pesquisa agrícola, armazenagem e comercialização.</p>
+                        </div>
+                    </div>
+                `);
+            } else if (type === 'clima') {
+                window.location.href = "mapa2.html";
+            }
+        }
+
+        // ==========================================
+        // 6. SCREEN RENDERERS (DARK FOREST THEME)
+        // ==========================================
+
+        // SCREEN 1: Welcome / Auth Selection
+        function renderWelcomeScreen() {
+            return `
+                <div class="min-h-screen flex flex-col items-center justify-between py-8 sm:py-12 px-4 fade-in">
+                    <div class="w-full flex flex-col items-center">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-xs font-semibold mb-4">
+                            <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+                            Plataforma Integrada do Produtor Rural
+                        </span>
+                        <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight text-center mb-6 sm:mb-8">
+                            SEJA BEM-VINDO(A) AO
+                        </h1>
+                        ${renderAgroLogo('banner')}
+                    </div>
+
+                    <div class="w-full max-w-md flex flex-col space-y-3.5 my-8">
+                        <!-- Button 1: Entrar com senha -->
+                        <button onclick="navigateTo('login-user')" class="w-full glass-card glass-card-hover rounded-2xl py-3.5 px-6 flex items-center text-white cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            </span>
+                            <span class="flex-1 text-center font-semibold text-sm sm:text-base pr-8">Entrar com senha</span>
+                        </button>
+
+                        <!-- Button 2: Entrar com o google -->
+                        <button onclick="navigateTo('login-google')" class="w-full glass-card glass-card-hover rounded-2xl py-3.5 px-6 flex items-center text-white cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                                </svg>
+                            </span>
+                            <span class="flex-1 text-center font-semibold text-sm sm:text-base pr-8">Entrar com o Google</span>
+                        </button>
+
+                        <!-- Button 3: Entrar com o e-mail -->
+                        <button onclick="navigateTo('login-email')" class="w-full glass-card glass-card-hover rounded-2xl py-3.5 px-6 flex items-center text-white cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                                    <path fill="#f43f5e" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z"/>
+                                </svg>
+                            </span>
+                            <span class="flex-1 text-center font-semibold text-sm sm:text-base pr-8">Entrar com o e-mail</span>
+                        </button>
+
+                        <!-- Button 4: Entrar com o telefone -->
+                        <button onclick="navigateTo('login-phone')" class="w-full glass-card glass-card-hover rounded-2xl py-3.5 px-6 flex items-center text-white cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                            </span>
+                            <span class="flex-1 text-center font-semibold text-sm sm:text-base pr-8">Entrar com o telefone</span>
+                        </button>
+                    </div>
+
+                    <!-- Legal & Footer -->
+                    <div class="w-full max-w-md text-center space-y-4">
+                        <p class="text-xs text-gray-400 leading-relaxed">
+                            Você precisa ter no mínimo 18 anos de idade para usar o AgroSync.
+                            Ao continuar, você concorda com os <a href="#" onclick="event.preventDefault(); showToast('Termos de Serviço AgroSync')" class="text-emerald-400 hover:underline">Termos de Serviço</a> e confirma que leu nossa <a href="#" onclick="event.preventDefault(); showToast('Política de Privacidade AgroSync')" class="text-emerald-400 hover:underline">Política de Privacidade</a>.
+                        </p>
+                        <p class="text-sm text-gray-300">
+                            Já tem uma conta? 
+                            <button onclick="navigateTo('login-user')" class="font-bold text-lime-400 hover:underline ml-1">Entrar</button>
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // SCREENS 2, 4, 5, 6: Login Form Variants
+        function renderLoginVariantScreen(type) {
+            let placeholder = 'Digite seu nome de usuário';
+            let inputType = 'text';
+            if (type === 'email') {
+                placeholder = 'Digite seu e-mail';
+                inputType = 'email';
+            } else if (type === 'phone') {
+                placeholder = 'Digite seu número de telefone';
+                inputType = 'tel';
+            }
+
+            return `
+                <div class="min-h-screen flex flex-col items-center justify-between py-10 sm:py-14 px-4 fade-in">
+                    <div class="w-full">
+                        <div class="max-w-xl mx-auto px-4 mb-6">
+                            <button onclick="navigateTo('welcome')" class="text-sm font-semibold text-gray-400 hover:text-lime-400 flex items-center gap-1.5 transition">
+                                <span>←</span><span>Voltar</span>
+                            </button>
+                        </div>
+                        ${renderAgroLogo('banner')}
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); handleCredentialLogin();" class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 flex flex-col items-center space-y-4 my-auto">
+                        <h2 class="font-display font-bold text-xl text-white mb-1">Acessar Plataforma</h2>
+                        <input id="loginIdentifierInput" type="${inputType}" required placeholder="${placeholder}"
+                            class="w-full bg-white/[0.05] border border-white/15 text-white placeholder-gray-400 font-medium rounded-xl py-3.5 px-5 focus:outline-none focus:border-emerald-400 transition">
+                        
+                        <input id="loginPasswordInput" type="password" required placeholder="Digite sua senha"
+                            class="w-full bg-white/[0.05] border border-white/15 text-white placeholder-gray-400 font-medium rounded-xl py-3.5 px-5 focus:outline-none focus:border-emerald-400 transition">
+
+                        <button type="button" onclick="showToast('Link de recuperação de senha enviado!')" class="text-emerald-400 hover:text-lime-300 text-xs font-medium self-end">
+                            Esqueceu sua senha?
+                        </button>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-[#0a130e] font-bold text-sm sm:text-base neon-glow transition cursor-pointer">
+                            Entrar no AgroSync
+                        </button>
+                    </form>
+
+                    <div class="h-6"></div>
+                </div>
+            `;
+        }
+
+        function handleCredentialLogin() {
+            const idInput = document.getElementById('loginIdentifierInput');
+            const val = idInput && idInput.value.trim() ? idInput.value.trim() : 'Produtor Rural';
+            completeLogin(val);
+        }
+
+        // SCREEN 3: Google Account Chooser
+        function renderGoogleChooserScreen() {
+            return `
+                <div class="min-h-screen flex flex-col justify-center py-12 px-6 sm:px-16 md:px-28 fade-in">
+                    <div class="max-w-3xl w-full mx-auto glass-card rounded-3xl p-6 sm:p-10">
+                        <button onclick="navigateTo('welcome')" class="mb-6 text-sm font-semibold text-gray-400 hover:text-lime-400 flex items-center gap-1.5 transition">
+                            <span>←</span><span>Voltar para opções de login</span>
+                        </button>
+
+                        <div class="mb-6">
+                            <svg class="w-11 h-11" viewBox="0 0 24 24">
+                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                            </svg>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                            <div class="md:col-span-5">
+                                <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Escolha uma conta</h1>
+                                <p class="text-sm text-gray-400 mt-2">para prosseguir para <strong class="text-emerald-400">AgroSync</strong></p>
+                            </div>
+
+                            <div class="md:col-span-7 flex flex-col divide-y divide-white/10">
+                                <button onclick="completeLogin('lui*****@gmail.com')" class="flex items-center space-x-4 py-4 px-3 hover:bg-white/[0.05] rounded-xl transition text-left">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-lime-300 flex items-center justify-center font-bold text-base">
+                                        🌱
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-white text-sm sm:text-base block">lui*****@gmail.com</span>
+                                        <span class="text-xs text-emerald-400">Conta verificada</span>
+                                    </div>
+                                </button>
+
+                                <button onclick="toggleOtherGoogleAccount()" class="flex items-center space-x-4 py-4 px-3 hover:bg-white/[0.05] rounded-xl transition text-left">
+                                    <div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-gray-300">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                                    </div>
+                                    <span class="font-semibold text-gray-200 text-sm sm:text-base">Usar outra conta</span>
+                                </button>
+
+                                <div id="otherGoogleBox" class="hidden py-4 px-3 bg-white/[0.03] rounded-xl my-2 border border-white/10">
+                                    <label class="block text-xs font-semibold text-gray-300 mb-2">Digite seu e-mail Google:</label>
+                                    <div class="flex gap-2">
+                                        <input id="customGoogleEmail" type="email" placeholder="seuemail@gmail.com" class="flex-1 px-3.5 py-2 rounded-xl bg-white/[0.06] border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400">
+                                        <button onclick="const em = document.getElementById('customGoogleEmail').value.trim(); if(em) completeLogin(em); else showToast('Informe um e-mail válido', 'error');" class="bg-emerald-500 text-[#0a130e] px-4 py-2 rounded-xl text-sm font-bold hover:bg-emerald-400 transition">Continuar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleOtherGoogleAccount() {
+            const box = document.getElementById('otherGoogleBox');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        // SCREEN 7: Main Dashboard / Home
+        function renderHomeScreen() {
+            const totalCart = state.cart.reduce((acc, i) => acc + i.qty, 0);
+            return `
+                <div class="min-h-screen flex flex-col fade-in">
+                    <!-- Top Translucent Dark Forest Navbar -->
+                    <header class="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0a130e]/85 backdrop-blur-xl text-white px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <button onclick="toggleDrawer(true)" class="p-2 rounded-xl glass-pill hover:border-emerald-400/40 transition" aria-label="Menu">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                            </button>
+                            ${renderAgroLogo('small')}
+                        </div>
+
+                        <!-- Search Input -->
+                        <form onsubmit="event.preventDefault(); handleGlobalSearchSubmit();" class="flex-1 max-w-xl">
+                            <div class="relative flex items-center">
+                                <input id="homeSearchInput" type="text" value="${state.searchQuery}" placeholder="Pesquisar sementes, máquinas, pecuária..."
+                                    class="w-full bg-white/[0.06] border border-white/10 text-white placeholder-gray-400 text-xs sm:text-sm font-medium rounded-xl py-2.5 pl-4 pr-10 focus:outline-none focus:border-emerald-400/60 transition">
+                                <button type="submit" class="absolute right-3 text-gray-400 hover:text-lime-400 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Right Icons: Cart + Profile -->
+                        <div class="flex items-center gap-2 sm:gap-3">
+                            <button onclick="openCartModal()" class="relative p-2.5 rounded-xl glass-pill hover:border-emerald-400/40 transition" title="Carrinho">
+                                <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                <span id="headerCartBadge" class="${totalCart === 0 ? 'hidden' : ''} absolute -top-1 -right-1 bg-lime-400 text-[#0a130e] text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">${totalCart}</span>
+                            </button>
+                            <button onclick="toggleDrawer(true)" class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center hover:bg-emerald-500/25 transition" title="Perfil">
+                                <svg class="w-5 h-5 text-lime-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                            </button>
+                        </div>
+                    </header>
+
+                    <!-- Hero Banner Dark Forest -->
+                    <section class="relative w-full h-64 sm:h-80 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1600&q=85"
+                             alt="Trator pulverizando lavoura"
+                             class="w-full h-full object-cover object-center opacity-40 scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-b from-[#0a130e]/70 via-[#0a130e]/50 to-[#0a130e]"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#0a130e]/90 via-transparent to-[#0a130e]/85"></div>
+
+                        <div class="relative z-10 max-w-6xl mx-auto h-full px-6 sm:px-10 flex flex-col sm:flex-row items-start sm:items-center justify-between py-8 gap-6">
+                            <div class="space-y-2.5 max-w-xl">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+                                    <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+                                    Ecossistema AgroTech & Marketplace
+                                </div>
+                                <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
+                                    A Tecnologia Agrícola <span class="bg-gradient-to-r from-emerald-400 to-lime-300 bg-clip-text text-transparent">em Suas Mãos</span>
+                                </h1>
+                                <p class="text-xs sm:text-sm text-gray-300">
+                                    Conectando insumos de alta performance, maquinário pesado, pecuária e telemetria climática em tempo real.
+                                </p>
+                            </div>
+
+                            <button onclick="window.location.href='mapa2.html'" class="inline-flex items-center gap-2.5 bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-[#0a130e] font-bold text-xs sm:text-sm px-5 py-3.5 rounded-2xl neon-glow transition cursor-pointer shrink-0">
+                                <span>🛰️ Abrir Mapa de Talhões & Clima</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Sub-Navigation Dark Glass Pill Bar -->
+                    <div class="max-w-5xl w-full mx-auto px-4 -mt-4 relative z-20">
+                        <nav class="glass-card rounded-2xl py-2.5 px-4 sm:px-8 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-semibold text-gray-200">
+                            <button onclick="navigateTo('catalog', 'machinery')" class="hover:text-lime-400 transition py-1">🚜 Máquinas</button>
+                            <button onclick="navigateTo('catalog', 'seeds')" class="hover:text-lime-400 transition py-1">🌱 Insumos</button>
+                            <button onclick="openInfoModal('onde-comprar')" class="hover:text-lime-400 transition py-1 flex items-center gap-1.5">
+                                <span>📍 Onde comprar</span>
+                            </button>
+                            <button onclick="openInfoModal('cooperativas')" class="hover:text-lime-400 transition py-1 flex items-center gap-1.5">
+                                <span>🏢 Cooperativas Locais</span>
+                            </button>
+                            <button onclick="navigateTo('post')" class="bg-emerald-500/20 hover:bg-emerald-500 text-lime-300 hover:text-[#0a130e] border border-emerald-400/40 px-4 py-1.5 rounded-xl text-xs font-bold transition">
+                                + Anunciar Produto
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Featured Banner: "O futuro começa aqui / INOVAÇÃO" -->
+                    <section class="max-w-5xl w-full mx-auto px-4 mt-6">
+                        <div onclick="navigateTo('catalog', 'seeds')" class="cursor-pointer relative rounded-3xl overflow-hidden h-48 sm:h-56 glass-card glass-card-hover group">
+                            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80"
+                                 alt="Plantação de soja verde"
+                                 class="w-full h-full object-cover opacity-45 group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-r from-[#0a130e]/90 via-[#0a130e]/50 to-[#0a130e]/85"></div>
+                            
+                            <div class="absolute top-4 left-4 bg-emerald-500/20 border border-emerald-400/35 text-lime-300 font-bold text-xs px-3.5 py-1 rounded-full">
+                                O futuro começa aqui
+                            </div>
+
+                            <div class="absolute inset-0 flex flex-col justify-center items-center pointer-events-none px-4 text-center">
+                                <span class="font-display font-extrabold text-3xl sm:text-5xl tracking-widest bg-gradient-to-r from-emerald-400 via-lime-300 to-emerald-400 bg-clip-text text-transparent">
+                                    INOVAÇÃO NO CAMPO
+                                </span>
+                                <span class="text-xs sm:text-sm text-gray-300 mt-2">Clique para explorar sementes certificadas e insumos de precisão →</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3-Column Category Cards Grid -->
+                    <section class="max-w-5xl w-full mx-auto px-4 mt-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                            <!-- Card 1: Precision Technology -->
+                            <div onclick="navigateTo('catalog', 'seeds')" class="cursor-pointer rounded-3xl overflow-hidden glass-card glass-card-hover flex flex-col">
+                                <div class="relative h-52 overflow-hidden">
+                                    <img src="https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=700&q=80"
+                                         alt="Tecnologia de precisão com drone"
+                                         class="w-full h-full object-cover opacity-80">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0d1812] via-[#0d1812]/30 to-transparent"></div>
+                                    <div class="absolute bottom-3 left-4 right-4 text-white">
+                                        <p class="font-display font-bold text-sm leading-tight">O seu cultivo no mais alto nível!</p>
+                                        <div class="mt-2 space-y-1 text-[11px] text-emerald-200/85">
+                                            <div class="flex items-center gap-1.5"><span class="text-lime-400 font-bold">✓</span> Tecnologia de ponta</div>
+                                            <div class="flex items-center gap-1.5"><span class="text-lime-400 font-bold">✓</span> Suporte técnico especializado</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="py-3.5 px-4 text-center border-t border-white/[0.07]">
+                                    <p class="text-xs sm:text-sm font-semibold text-white">
+                                        <span class="text-lime-400 font-bold">AgroSync</span> Precision technology >>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Livestock Farming -->
+                            <div onclick="navigateTo('catalog', 'livestock')" class="cursor-pointer rounded-3xl overflow-hidden glass-card glass-card-hover flex flex-col">
+                                <div class="relative h-52 overflow-hidden">
+                                    <img src="https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=700&q=80"
+                                         alt="Pecuária Forte Economia Viva"
+                                         class="w-full h-full object-cover opacity-80">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-[#0d1812]/95 via-[#0d1812]/60 to-transparent"></div>
+                                    <div class="absolute inset-y-0 left-0 w-3/4 p-4 flex flex-col justify-center text-white">
+                                        <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">AgroSync</span>
+                                        <h3 class="font-display font-extrabold text-sm leading-tight mt-1">PECUÁRIA FORTE,<br><span class="text-lime-400">ECONOMIA VIVA</span></h3>
+                                        <p class="text-[11px] text-gray-300 mt-2 leading-snug">Genética de ponta, nutrição e manejo sustentável.</p>
+                                    </div>
+                                </div>
+                                <div class="py-3.5 px-4 text-center border-t border-white/[0.07]">
+                                    <p class="text-xs sm:text-sm font-semibold text-white">
+                                        <span class="text-lime-400 font-bold">AgroSync</span> Livestock farming >>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Machinery -->
+                            <div onclick="navigateTo('catalog', 'machinery')" class="cursor-pointer rounded-3xl overflow-hidden glass-card glass-card-hover flex flex-col">
+                                <div class="relative h-52 overflow-hidden">
+                                    <img src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=700&q=80"
+                                         alt="Maquinário agrícola"
+                                         class="w-full h-full object-cover opacity-80">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0d1812] via-[#0d1812]/30 to-transparent"></div>
+                                    <div class="absolute bottom-3 left-4 right-4 text-white">
+                                        <span class="inline-block bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1 rounded-lg text-xs font-semibold leading-snug text-emerald-100">
+                                            Mais do que equipamentos, entregamos performance.
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="py-3.5 px-4 text-center border-t border-white/[0.07]">
+                                    <p class="text-xs sm:text-sm font-semibold text-white">
+                                        <span class="text-lime-400 font-bold">AgroSync</span> Machinery >>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Wide Card: Weather Forecast & Climatic Conditions -> mapa2.html -->
+                        <div onclick="openInfoModal('clima')" class="cursor-pointer mt-6 mb-12 rounded-3xl overflow-hidden glass-card glass-card-hover border border-emerald-400/25">
+                            <div class="relative h-44 sm:h-48 overflow-hidden flex items-center">
+                                <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=1200&q=80"
+                                     alt="Previsão do tempo e condições climáticas para plantio"
+                                     class="absolute inset-0 w-full h-full object-cover opacity-35">
+                                <div class="absolute inset-0 bg-gradient-to-r from-[#0a130e]/95 via-[#0a130e]/75 to-transparent"></div>
+                                <div class="relative z-10 px-6 sm:px-10 py-5 flex flex-col sm:flex-row sm:items-center justify-between w-full gap-4">
+                                    <div>
+                                        <span class="text-xs font-bold uppercase tracking-widest text-lime-400">Sensoriamento Orbital & Telemetria</span>
+                                        <h3 class="font-display font-bold text-lg sm:text-2xl text-white mt-1">
+                                            Previsão Climática, Delta T & Mapeamento NDVI
+                                        </h3>
+                                        <p class="text-xs sm:text-sm text-gray-300 mt-1">
+                                            Acesse as estações agrometeorológicas e inspecione seus talhões em tempo real.
+                                        </p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-lime-300 font-bold text-xs sm:text-sm shrink-0">
+                                        Acessar Mapa >>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        function handleGlobalSearchSubmit() {
+            const homeInput = document.getElementById('homeSearchInput');
+            const query = homeInput ? homeInput.value.trim() : '';
+            state.searchQuery = query;
+            navigateTo('catalog', 'all');
+        }
+
+        // SCREENS 9, 10, 11: Category Catalogs
+        function renderCatalogScreen() {
+            const categoryMeta = {
+                seeds: { subtitle: 'Seeds and Grains', label: 'Sementes e Grãos' },
+                livestock: { subtitle: 'Livestock farming', label: 'Pecuária e Animais' },
+                machinery: { subtitle: 'Machinery', label: 'Máquinas e Implementos' },
+                all: { subtitle: 'Resultados da Busca', label: 'Todos os Produtos' }
+            };
+            const currentMeta = categoryMeta[state.catalogCategory] || categoryMeta.seeds;
+            const totalCart = state.cart.reduce((acc, i) => acc + i.qty, 0);
+
+            const filtered = state.products.filter(p => {
+                const matchesCat = state.catalogCategory === 'all' || p.category === state.catalogCategory;
+                const q = state.searchQuery.toLowerCase();
+                const matchesQuery = !q || p.title.toLowerCase().includes(q) || p.location.toLowerCase().includes(q);
+                return matchesCat && matchesQuery;
+            });
+
+            const carouselSlides = [
+                {
+                    title: 'Safra Recorde 2026 • Sementes Certificadas com até 15% OFF',
+                    sub: 'Entrega rápida direto na sua propriedade rural'
+                },
+                {
+                    title: 'Financiamento Facilitado para Tratores e Colheitadeiras',
+                    sub: 'Condições especiais via Cooperativas Locais Parceiras'
+                },
+                {
+                    title: 'Leilão Digital AgroSync • Genética Nelore & Pecuária',
+                    sub: 'Animais avaliados com garantia sanitária'
+                }
+            ];
+            const slide = carouselSlides[state.carouselSlide % carouselSlides.length];
+
+            return `
+                <div class="min-h-screen flex flex-col fade-in">
+                    <!-- Dark Forest Catalog Header -->
+                    <header class="border-b border-white/[0.08] bg-[#0a130e]/85 backdrop-blur-xl text-white px-4 sm:px-8 pt-4 pb-6 sticky top-0 z-30">
+                        <div class="max-w-6xl mx-auto flex items-start justify-between">
+                            <button onclick="toggleDrawer(true)" class="p-2.5 rounded-xl glass-pill hover:border-emerald-400/40 transition mt-1" aria-label="Menu">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                            </button>
+
+                            <div class="flex flex-col items-center">
+                                ${renderAgroLogo('header-center', currentMeta.subtitle)}
+                            </div>
+
+                            <div class="flex items-center gap-2 mt-1">
+                                <button onclick="openInfoModal('onde-comprar')" class="p-2.5 rounded-xl glass-pill hover:border-emerald-400/40 text-lime-400 transition" title="Filtrar por Região">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                                </button>
+                                <button onclick="toggleDrawer(true)" class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center hover:bg-emerald-500/25 transition" title="Perfil">
+                                    <svg class="w-5 h-5 text-lime-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Search Pill Bar inside Header -->
+                        <div class="max-w-xl mx-auto mt-4 px-2">
+                            <div class="relative flex items-center">
+                                <input type="text" value="${state.searchQuery}"
+                                    oninput="state.searchQuery = this.value; renderCatalogGridOnly();"
+                                    placeholder="Buscar em ${currentMeta.label}..."
+                                    class="w-full bg-white/[0.06] border border-white/10 text-white placeholder-gray-400 text-sm rounded-xl py-2.5 pl-4 pr-11 focus:outline-none focus:border-emerald-400/60">
+                                <span class="absolute right-3.5 text-gray-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                </span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Category Quick Switcher Tabs -->
+                    <div class="max-w-5xl w-full mx-auto px-4 pt-5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="navigateTo('catalog', 'seeds')" class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${state.catalogCategory === 'seeds' ? 'bg-emerald-500 text-[#0a130e] neon-glow' : 'glass-pill text-gray-300 hover:text-white'}">Seeds and Grains</button>
+                            <button onclick="navigateTo('catalog', 'livestock')" class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${state.catalogCategory === 'livestock' ? 'bg-emerald-500 text-[#0a130e] neon-glow' : 'glass-pill text-gray-300 hover:text-white'}">Livestock farming</button>
+                            <button onclick="navigateTo('catalog', 'machinery')" class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${state.catalogCategory === 'machinery' ? 'bg-emerald-500 text-[#0a130e] neon-glow' : 'glass-pill text-gray-300 hover:text-white'}">Machinery</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="navigateTo('post')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/40 text-lime-300 hover:bg-emerald-500 hover:text-[#0a130e] transition cursor-pointer">+ Postar Item</button>
+                            <button onclick="openCartModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold glass-pill text-white hover:border-emerald-400/40 transition cursor-pointer">🛒 Carrinho (${totalCart})</button>
+                        </div>
+                    </div>
+
+                    <!-- Banner Carrossel Dark Forest -->
+                    <section class="max-w-5xl w-full mx-auto px-4 mt-5">
+                        <div class="glass-card border border-emerald-400/20 rounded-3xl py-6 px-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                            <span class="text-[10px] uppercase tracking-widest text-lime-400 font-bold mb-1">Destaque AgroSync</span>
+                            <h2 class="font-display text-base sm:text-xl font-bold text-white max-w-xl">${slide.title}</h2>
+                            <p class="text-xs sm:text-sm text-gray-300 mt-1">${slide.sub}</p>
+                            <div class="flex space-x-2 mt-3.5">
+                                ${[0, 1, 2].map(idx => `
+                                    <button onclick="state.carouselSlide = ${idx}; render();" class="h-2 rounded-full transition-all ${state.carouselSlide === idx ? 'w-6 bg-lime-400' : 'w-2 bg-white/25 hover:bg-white/40'}"></button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3-Column Product Grid -->
+                    <section id="catalogGridContainer" class="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
+                        ${renderProductCardsMarkup(filtered)}
+                    </section>
+
+                    <!-- Footer Dark Forest -->
+                    <footer class="border-t border-white/[0.08] bg-[#080f0b] py-6 mt-8">
+                        <div class="max-w-5xl mx-auto px-4 flex items-center justify-between text-xs text-gray-400">
+                            <span>AgroSync © 2026 • Marketplace Agronômico</span>
+                            <button onclick="navigateTo('home')" class="font-semibold text-emerald-400 hover:text-lime-300 transition">Voltar ao Início</button>
+                        </div>
+                    </footer>
+                </div>
+            `;
+        }
+
+        function renderProductCardsMarkup(items) {
+            if (items.length === 0) {
+                return `
+                    <div class="text-center py-16 glass-card rounded-3xl">
+                        <p class="text-gray-300 font-semibold text-lg">Nenhum produto encontrado para "${state.searchQuery}".</p>
+                        <button onclick="state.searchQuery=''; navigateTo('catalog', state.catalogCategory)" class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-500 text-[#0a130e] text-sm font-bold">Limpar filtro</button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    ${items.map(prod => `
+                        <article onclick="navigateTo('detail', '${prod.id}')"
+                            class="cursor-pointer glass-card glass-card-hover rounded-3xl p-4 flex flex-col justify-between">
+                            <div>
+                                <div class="w-full h-40 sm:h-44 rounded-2xl overflow-hidden bg-[#08100b] mb-3.5 border border-white/10">
+                                    <img src="${prod.image}"
+                                         alt="${prod.title}"
+                                         class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                                </div>
+                                <h3 class="font-display font-bold text-white text-sm sm:text-base leading-snug">${prod.title}</h3>
+                                <p class="text-xs text-gray-400 mt-1">📍 ${prod.location}</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between">
+                                <span class="font-display text-lime-400 font-extrabold text-base sm:text-lg">${formatCurrencyBRL(prod.price)}</span>
+                                <span class="text-xs font-semibold text-emerald-400">Ver detalhes →</span>
+                            </div>
+                        </article>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderCatalogGridOnly() {
+            const container = document.getElementById('catalogGridContainer');
+            if (!container) return;
+            const filtered = state.products.filter(p => {
+                const matchesCat = state.catalogCategory === 'all' || p.category === state.catalogCategory;
+                const q = state.searchQuery.toLowerCase();
+                const matchesQuery = !q || p.title.toLowerCase().includes(q) || p.location.toLowerCase().includes(q);
+                return matchesCat && matchesQuery;
+            });
+            container.innerHTML = renderProductCardsMarkup(filtered);
+        }
+
+        // SCREEN 12: Product Detail Page
+        function renderProductDetailScreen() {
+            const prod = state.selectedProduct || state.products[5];
+            const installmentValue = prod.price / 10;
+            const totalCart = state.cart.reduce((acc, i) => acc + i.qty, 0);
+            const related = state.products.filter(p => p.category === prod.category && p.id !== prod.id).slice(0, 3);
+
+            return `
+                <div class="min-h-screen flex flex-col fade-in">
+                    <!-- Dark Forest Header -->
+                    <header class="border-b border-white/[0.08] bg-[#0a130e]/85 backdrop-blur-xl text-white px-4 sm:px-8 pt-3 pb-5 sticky top-0 z-30">
+                        <div class="max-w-6xl mx-auto flex items-center justify-between">
+                            <button onclick="navigateTo('catalog', '${prod.category}')" class="p-2.5 rounded-xl glass-pill hover:border-emerald-400/40 transition flex items-center gap-1.5 text-xs font-semibold" title="Voltar ao catálogo">
+                                <svg class="w-5 h-5 text-lime-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 14L4 9m0 0l5-5M4 9h10.5a5.5 5.5 0 015.5 5.5v0a5.5 5.5 0 01-5.5 5.5H11"/>
+                                </svg>
+                                <span class="hidden sm:inline">Catálogo</span>
+                            </button>
+
+                            <div class="flex-1 flex items-center justify-start pl-3 sm:pl-6">
+                                ${renderAgroLogo('small')}
+                            </div>
+
+                            <button onclick="openCartModal()" class="relative p-2.5 rounded-xl glass-pill hover:border-emerald-400/40 transition" title="Carrinho">
+                                <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                <span id="headerCartBadge" class="${totalCart === 0 ? 'hidden' : ''} absolute -top-1 -right-1 bg-lime-400 text-[#0a130e] text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">${totalCart}</span>
+                            </button>
+                        </div>
+
+                        <div class="max-w-xl mx-auto mt-3 px-2">
+                            <form onsubmit="event.preventDefault(); state.searchQuery = document.getElementById('detailSearchInput').value; navigateTo('catalog', 'all');" class="relative flex items-center">
+                                <input id="detailSearchInput" type="text" placeholder="Pesquisar produtos..."
+                                    class="w-full bg-white/[0.06] border border-white/10 text-white placeholder-gray-400 text-sm rounded-xl py-2.5 pl-4 pr-11 focus:outline-none focus:border-emerald-400/60">
+                                <button type="submit" class="absolute right-3.5 text-gray-400 hover:text-lime-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </header>
+
+                    <!-- Main Glass Detail Card Container -->
+                    <section class="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
+                        <div class="glass-card rounded-3xl p-6 sm:p-10">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                                <!-- Left Column -->
+                                <div class="lg:col-span-8 flex flex-col">
+                                    <div class="w-full h-64 sm:h-80 md:h-96 rounded-2xl overflow-hidden bg-[#08100b] border border-white/10">
+                                        <img src="${prod.image}"
+                                             alt="${prod.detailTitle || prod.title}"
+                                             class="w-full h-full object-cover">
+                                    </div>
+
+                                    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-6">
+                                        ${prod.detailTitle || prod.title}
+                                    </h1>
+                                    <p class="text-xs font-medium text-emerald-400 mt-1.5">📍 Localização: ${prod.location}</p>
+
+                                    <div class="mt-6 pt-5 border-t border-white/10">
+                                        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-300">
+                                            Especificações Técnicas do Produto
+                                        </h2>
+                                        <p class="text-sm text-gray-300 mt-2.5 leading-relaxed">
+                                            ${prod.description}
+                                        </p>
+                                    </div>
+
+                                    <div class="mt-6">
+                                        <button onclick="document.getElementById('relatedSection').scrollIntoView({ behavior: 'smooth' })"
+                                            class="text-xs font-bold text-lime-400 hover:underline">
+                                            Ver produtos semelhantes ↓
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Right Column -->
+                                <div class="lg:col-span-4 bg-white/[0.03] border border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-6">
+                                    <div>
+                                        <span class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Valor Unitário</span>
+                                        <div class="font-display text-3xl sm:text-4xl font-extrabold text-lime-400 mt-1">
+                                            ${formatCurrencyBRL(prod.price)}
+                                        </div>
+                                        <p class="text-sm text-emerald-400 font-medium mt-1.5">
+                                            10x ${formatCurrencyBRL(installmentValue)} sem juros
+                                        </p>
+                                        <div class="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-xs">
+                                            <span class="text-lime-300 font-bold block">✓ Frete grátis</span>
+                                            <span class="text-gray-300">Entrega garantida em até 7 dias</span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label for="stockSelect" class="flex items-center justify-between text-sm font-semibold text-gray-200 bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 cursor-pointer">
+                                            <span>Quantidade</span>
+                                            <select id="stockSelect" class="bg-transparent font-bold text-lime-400 focus:outline-none cursor-pointer">
+                                                <option value="1" class="bg-[#0d1812] text-white">1 un.</option>
+                                                <option value="2" class="bg-[#0d1812] text-white">2 un.</option>
+                                                <option value="5" class="bg-[#0d1812] text-white">5 un.</option>
+                                                <option value="10" class="bg-[#0d1812] text-white">10 un.</option>
+                                            </select>
+                                        </label>
+                                    </div>
+
+                                    <div class="flex flex-col space-y-3 pt-2">
+                                        <button onclick="openBuyNowModal('${prod.id}')"
+                                            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-[#0a130e] font-bold text-sm sm:text-base neon-glow transition cursor-pointer">
+                                            Compre agora
+                                        </button>
+
+                                        <button onclick="addToCart('${prod.id}')"
+                                            class="w-full py-3.5 px-6 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-semibold text-sm sm:text-base flex items-center justify-center space-x-2 transition cursor-pointer">
+                                            <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0020 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                                            <span>Adicionar ao carrinho</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Related Products Section -->
+                        <div id="relatedSection" class="mt-10">
+                            <h3 class="font-display text-lg font-bold text-white mb-4">Produtos Semelhantes</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                                ${related.map(item => `
+                                    <div onclick="navigateTo('detail', '${item.id}')" class="cursor-pointer glass-card glass-card-hover rounded-2xl p-4">
+                                        <img src="${item.image}" alt="${item.title}" class="w-full h-32 object-cover rounded-xl mb-3 border border-white/10">
+                                        <p class="font-display font-bold text-sm text-white">${item.title}</p>
+                                        <p class="text-xs text-gray-400 mt-0.5">${item.location}</p>
+                                        <p class="text-lime-400 font-bold text-sm mt-2">${formatCurrencyBRL(item.price)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        // SCREEN 8: Post / Announce Product
+        function renderPostProductScreen() {
+            return `
+                <div class="min-h-screen flex flex-col fade-in">
+                    <!-- Top Dark Forest Header -->
+                    <header class="border-b border-white/[0.08] bg-[#0a130e]/85 backdrop-blur-xl text-white px-4 sm:px-8 py-4 flex items-center justify-between sticky top-0 z-30">
+                        <button onclick="toggleDrawer(true)" class="p-2.5 rounded-xl glass-pill hover:border-emerald-400/40 transition" aria-label="Menu">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        </button>
+
+                        <div>
+                            ${renderAgroLogo('header-center', 'Publicar Anúncio')}
+                        </div>
+
+                        <button onclick="toggleDrawer(true)" class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center hover:bg-emerald-500/25 transition" title="Perfil">
+                            <svg class="w-5 h-5 text-lime-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                        </button>
+                    </header>
+
+                    <!-- Post Product Form Container -->
+                    <form onsubmit="event.preventDefault(); handleCreateProduct();" class="max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10 flex-1 flex flex-col justify-between">
+                        <div class="glass-card rounded-3xl p-6 sm:p-8">
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                                <!-- Left Upload Card -->
+                                <div class="md:col-span-4">
+                                    <label for="productImageFile" class="cursor-pointer bg-white/[0.03] hover:bg-white/[0.06] rounded-2xl h-64 sm:h-72 flex flex-col items-center justify-center p-6 text-center transition border-2 border-dashed border-emerald-400/30 hover:border-lime-400 overflow-hidden relative">
+                                        ${state.uploadedImagePreview
+                                            ? `<img src="${state.uploadedImagePreview}" alt="Preview" class="w-full h-full object-cover rounded-xl">`
+                                            : `
+                                                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-lime-400 flex items-center justify-center mb-3">
+                                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                                    </svg>
+                                                </div>
+                                                <span class="text-xs sm:text-sm font-bold text-white">Carregar imagem do produto</span>
+                                                <span class="text-[11px] text-gray-400 mt-1">Clique para selecionar uma foto</span>
+                                            `
+                                        }
+                                    </label>
+                                    <input id="productImageFile" type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                                </div>
+
+                                <!-- Right Stacked Inputs -->
+                                <div class="md:col-span-8 flex flex-col space-y-4">
+                                    <input id="postName" type="text" required placeholder="Nome do produto"
+                                        class="w-full bg-white/[0.05] border border-white/15 text-white placeholder-gray-400 font-semibold text-sm py-3.5 px-5 rounded-xl focus:outline-none focus:border-emerald-400">
+
+                                    <input id="postPrice" type="number" step="0.01" min="0.01" required placeholder="Valor (R$ 0,00)"
+                                        class="w-full bg-white/[0.05] border border-white/15 text-white placeholder-gray-400 font-semibold text-sm py-3.5 px-5 rounded-xl focus:outline-none focus:border-emerald-400">
+
+                                    <input id="postStore" type="text" required placeholder="Nome da fazenda ou loja"
+                                        class="w-full bg-white/[0.05] border border-white/15 text-white placeholder-gray-400 font-semibold text-sm py-3.5 px-5 rounded-xl focus:outline-none focus:border-emerald-400">
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div class="relative flex items-center bg-white/[0.05] border border-white/15 rounded-xl px-4">
+                                            <span class="text-lime-400 mr-2">📍</span>
+                                            <select id="postLocation" class="w-full bg-transparent text-white font-semibold text-sm py-3.5 focus:outline-none cursor-pointer">
+                                                <option value="Mamborê - PR" class="bg-[#0d1812]">Mamborê - PR</option>
+                                                <option value="Campo Mourão - PR" class="bg-[#0d1812]">Campo Mourão - PR</option>
+                                                <option value="Maringá - PR" class="bg-[#0d1812]">Maringá - PR</option>
+                                                <option value="Curitiba - PR" class="bg-[#0d1812]">Curitiba - PR</option>
+                                                <option value="São Paulo - SP" class="bg-[#0d1812]">São Paulo - SP</option>
+                                                <option value="Minas Gerais - MG" class="bg-[#0d1812]">Minas Gerais - MG</option>
+                                                <option value="Sorriso - MT" class="bg-[#0d1812]">Sorriso - MT</option>
+                                                <option value="Rio Grande do Sul - RS" class="bg-[#0d1812]">Rio Grande do Sul - RS</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="bg-white/[0.05] border border-white/15 rounded-xl px-4 flex items-center">
+                                            <select id="postCategory" class="w-full bg-transparent text-white font-semibold text-sm py-3.5 focus:outline-none cursor-pointer">
+                                                <option value="seeds" class="bg-[#0d1812]">Categoria: Seeds and Grains</option>
+                                                <option value="livestock" class="bg-[#0d1812]">Categoria: Livestock farming</option>
+                                                <option value="machinery" class="bg-[#0d1812]">Categoria: Machinery</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Description Textarea -->
+                            <div class="mt-6">
+                                <textarea id="postDescription" rows="4" required placeholder="Descrição detalhada, especificações técnicas, safra ou condições..."
+                                    class="w-full bg-white/[0.05] border border-white/15 text-white placeholder-gray-400 font-medium text-sm p-5 rounded-xl focus:outline-none focus:border-emerald-400"></textarea>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button type="button" onclick="history.back()" class="px-6 py-3 rounded-xl glass-pill text-gray-300 hover:text-white font-semibold text-sm transition cursor-pointer">
+                                    Cancelar
+                                </button>
+                                <button type="submit"
+                                    class="bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-[#0a130e] font-bold text-sm sm:text-base py-3 px-10 rounded-xl neon-glow transition cursor-pointer">
+                                    Publicar Anúncio
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                state.uploadedImagePreview = e.target.result;
+                render();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleCreateProduct() {
+            const name = document.getElementById('postName').value.trim();
+            const price = parseFloat(document.getElementById('postPrice').value);
+            const store = document.getElementById('postStore').value.trim();
+            const location = document.getElementById('postLocation').value;
+            const category = document.getElementById('postCategory').value;
+            const description = document.getElementById('postDescription').value.trim();
+
+            const fallbackImages = {
+                seeds: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80',
+                livestock: 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=800&q=80',
+                machinery: 'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=800&q=80'
+            };
+
+            const newProduct = {
+                id: 'custom-' + Date.now(),
+                category: category,
+                title: name,
+                detailTitle: `${name} (${store})`,
+                location: location,
+                price: price || 100,
+                image: state.uploadedImagePreview || fallbackImages[category],
+                description: `${description} • Vendido por: ${store}.`
+            };
+
+            state.products.unshift(newProduct);
+            state.uploadedImagePreview = null;
+            showToast(`Produto "${name}" publicado com sucesso!`);
+            navigateTo('catalog', category);
+        }
+
+        // ==========================================
+        // 7. MAIN RENDER LOOP
+        // ==========================================
+        function render() {
+            const root = document.getElementById('appRoot');
+            if (!root) return;
+
+            switch (state.currentScreen) {
+                case 'welcome':
+                    root.innerHTML = renderWelcomeScreen();
+                    break;
+                case 'login-user':
+                    root.innerHTML = renderLoginVariantScreen('user');
+                    break;
+                case 'login-google':
+                    root.innerHTML = renderGoogleChooserScreen();
+                    break;
+                case 'login-email':
+                    root.innerHTML = renderLoginVariantScreen('email');
+                    break;
+                case 'login-phone':
+                    root.innerHTML = renderLoginVariantScreen('phone');
+                    break;
+                case 'home':
+                    root.innerHTML = renderHomeScreen();
+                    break;
+                case 'catalog':
+                    root.innerHTML = renderCatalogScreen();
+                    break;
+                case 'detail':
+                    root.innerHTML = renderProductDetailScreen();
+                    break;
+                case 'post':
+                    root.innerHTML = renderPostProductScreen();
+                    break;
+                default:
+                    root.innerHTML = state.isLoggedIn ? renderHomeScreen() : renderWelcomeScreen();
+            }
+            updateCartBadges();
+        }
+
+        // Inicializa lendo a rota atual (sem resetar para o login)
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('drawerUserLabel').textContent = state.userEmail;
+            parseRouteFromHash();
+            render();
+        });
+    </script>
+</body>
+</html>
